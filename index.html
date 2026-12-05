@@ -10,7 +10,7 @@
   <title>Aussie Weather</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,300..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400..800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23000000'/%3E%3Ccircle cx='25' cy='11' r='5' fill='%23ff9f0a'/%3E%3Cpath d='M11 25h13a5 5 0 0 0 .5-9.9 6.5 6.5 0 0 0-12.6-1.5A5.2 5.2 0 0 0 11 25Z' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E" />
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Aussie%20Weather%22%2C%22short_name%22%3A%22Weather%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,6 +27,7 @@
       --amber: #ff9f0a;
       --sky: #32ade6;
       --mint: #30d158;
+      --hero-num: "Outfit", "Google Sans Flex", "Product Sans", sans-serif;
       --display: "Google Sans Flex", "Plus Jakarta Sans", "Product Sans", "Roboto", sans-serif;
       --sans: "Google Sans Flex", "Roboto", system-ui, sans-serif;
     }
@@ -75,7 +76,7 @@
     }
     .nav-loc {
       font-family: var(--display);
-      font-size: 18px; font-weight: 500; letter-spacing: -0.2px;
+      font-size: 18px; font-weight: 600; letter-spacing: -0.2px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       max-width: 100%; display: flex; align-items: center; gap: 5px;
     }
@@ -97,24 +98,24 @@
     }
     .view.map-view.active { display: flex; }
 
-    /* Borderless Hero */
+    /* Borderless Hero with Bold Pixel-Clock Numerals */
     .hero {
       text-align: center;
-      padding: 18px 8px 26px 8px;
+      padding: 16px 8px 24px 8px;
     }
     .hero-temp {
-      font-family: var(--display);
-      font-size: 88px; font-weight: 300; line-height: 0.96;
-      letter-spacing: -3.5px; color: var(--text);
-      margin-left: 12px;
+      font-family: var(--hero-num);
+      font-size: 96px; font-weight: 700; line-height: 0.94;
+      letter-spacing: -3px; color: var(--text);
+      margin-left: 14px;
     }
     .hero-cond {
       font-family: var(--display);
-      font-size: 19px; font-weight: 500; color: var(--text);
-      margin-top: 8px; letter-spacing: -0.1px;
+      font-size: 19px; font-weight: 600; color: var(--text);
+      margin-top: 10px; letter-spacing: -0.1px;
     }
     .hero-meta {
-      font-size: 14.5px; font-weight: 400; color: var(--sub);
+      font-size: 14.5px; font-weight: 500; color: var(--sub);
       margin-top: 4px;
     }
 
@@ -133,7 +134,7 @@
     }
     .block-title {
       font-family: var(--display);
-      font-size: 13px; font-weight: 500; color: var(--sub);
+      font-size: 13px; font-weight: 600; color: var(--sub);
       letter-spacing: 0.1px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center;
     }
@@ -154,7 +155,7 @@
     .h-time { font-size: 12.5px; font-weight: 500; color: var(--sub); }
     .h-item.now .h-time { color: var(--text); font-weight: 600; }
     .h-rain { font-size: 11.5px; font-weight: 600; color: var(--sky); min-height: 14px; }
-    .h-temp { font-family: var(--display); font-size: 16px; font-weight: 500; color: var(--text); }
+    .h-temp { font-family: var(--hero-num); font-size: 16px; font-weight: 600; color: var(--text); }
 
     /* 7-Day Forecast Rows */
     .d-row {
@@ -167,8 +168,8 @@
     .d-row:first-child { border-top: none; padding-top: 2px; }
     .d-row:active { background: rgba(255, 255, 255, 0.04); }
     .d-name { font-family: var(--display); font-weight: 500; }
-    .d-lo { font-family: var(--display); font-size: 15px; color: var(--dim); text-align: right; font-weight: 400; }
-    .d-hi { font-family: var(--display); font-size: 15.5px; color: var(--text); text-align: right; font-weight: 500; }
+    .d-lo { font-family: var(--hero-num); font-size: 15px; color: var(--dim); text-align: right; font-weight: 500; }
+    .d-hi { font-family: var(--hero-num); font-size: 15.5px; color: var(--text); text-align: right; font-weight: 600; }
     .d-bar-bg {
       height: 5px; border-radius: 99px;
       background: rgba(255, 255, 255, 0.1);
@@ -198,7 +199,7 @@
       min-height: 118px;
     }
     .tile-lbl { font-family: var(--display); font-size: 13px; font-weight: 500; color: var(--sub); }
-    .tile-val { font-family: var(--display); font-size: 25px; font-weight: 400; letter-spacing: -0.4px; margin: 6px 0 4px 0; }
+    .tile-val { font-family: var(--hero-num); font-size: 26px; font-weight: 600; letter-spacing: -0.4px; margin: 6px 0 4px 0; }
     .tile-foot { font-size: 13px; color: var(--sub); }
 
     /* Unified Map Tab with Segmented Control */
@@ -238,10 +239,10 @@
     .stn-sheet.open { display: block; }
     .stn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
     .stn-k { font-size: 11px; color: var(--sub); }
-    .stn-v { font-family: var(--display); font-size: 16px; font-weight: 500; margin-top: 2px; }
+    .stn-v { font-family: var(--hero-num); font-size: 16px; font-weight: 600; margin-top: 2px; }
 
     /* UV & Tides */
-    .uv-big { font-family: var(--display); font-size: 68px; font-weight: 300; line-height: 1; letter-spacing: -2.5px; }
+    .uv-big { font-family: var(--hero-num); font-size: 72px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
     .uv-track {
       position: relative; height: 6px; border-radius: 99px; margin: 14px 0;
       background: linear-gradient(90deg, #30d158 0%, #ffd60a 32%, #ff9f0a 58%, #ff453a 82%, #bf5af2 100%);
@@ -263,7 +264,7 @@
     .kv-row:first-child { border-top: none; padding-top: 2px; }
     .kv-row:last-child { padding-bottom: 2px; }
     .kv-row span:first-child { color: var(--sub); }
-    .kv-row strong { font-family: var(--display); font-weight: 500; }
+    .kv-row strong { font-family: var(--display); font-weight: 600; }
 
     .spot-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
     .spot-row::-webkit-scrollbar { display: none; }
@@ -445,4 +446,465 @@
       <div class="block-title"><span>UV index</span><span id="uvCatLabel" style="color:var(--text);">--</span></div>
       <div class="uv-big" id="uvBigNum">--</div>
       <div class="uv-track"><div class="uv-dot" id="uvNeedle" style="left:0%"></div></div>
-      <div style="font-size:14px;color:var(--sub);line-height:1.45;" id="uvAdviceText">Loading UV g
+      <div style="font-size:14px;color:var(--sub);line-height:1.45;" id="uvAdviceText">Loading UV guidance...</div>
+    </div>
+
+    <div class="block">
+      <div class="block-title"><span>Hourly UV</span></div>
+      <div class="uv-bars" id="uvBars"></div>
+    </div>
+
+    <div class="block">
+      <div class="kv-row"><span>Sun protection</span><strong id="uvWindow">--</strong></div>
+      <div class="kv-row"><span>Peak UV today</span><strong id="uvPeak">--</strong></div>
+      <div class="kv-row"><span>Sunrise & sunset</span><strong id="sunTimes">--</strong></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TIDES -->
+  <section id="view-tides" class="view">
+    <div class="spot-row" id="coastalPresets" style="margin-top:8px;"></div>
+    <div class="block">
+      <div class="block-title"><span id="tideLocationNote">36-hour tide curve</span><span id="tideSourceTag">--</span></div>
+      <svg id="tideSvg" class="tide-svg" viewBox="0 0 360 150"></svg>
+    </div>
+    <div class="block" id="tideExtremesList"></div>
+    <div class="block">
+      <div class="kv-row"><span>Wave / Swell</span><strong id="swellVal">--</strong></div>
+      <div class="kv-row"><span>Water temperature</span><strong id="waterTempVal">--</strong></div>
+    </div>
+  </section>
+
+  <!-- Material 3 Pill Bottom Bar -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" id="tab-today" onclick="switchView('today', this)">
+      <span class="tab-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span>Weather</span>
+    </button>
+    <button class="tab-btn" id="tab-map" onclick="switchView('map', this)">
+      <span class="tab-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>
+      <span>Map</span>
+    </button>
+    <button class="tab-btn" id="tab-uv" onclick="switchView('uv', this)">
+      <span class="tab-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/></svg></span>
+      <span>UV</span>
+    </button>
+    <button class="tab-btn" id="tab-tides" onclick="switchView('tides', this)">
+      <span class="tab-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5 0 3.2-2.5 5.5-2.5S10.5 12 13 12s3.2-2.5 5.5-2.5S21 11.5 22 12"/><path d="M2 17c2.5 0 3.2-2.5 5.5-2.5S10.5 17 13 17s3.2-2.5 5.5-2.5S21 16.5 22 17"/></svg></span>
+      <span>Tides</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Location Search Sheet -->
+<div class="sheet-bg" id="searchModal" onclick="if(event.target===this) closeModals()">
+  <div class="sheet">
+    <div class="sheet-grab"></div>
+    <input class="search-field" id="searchInput" placeholder="Search Australian suburb or beach..." oninput="debouncedSearch(this.value)" />
+    <button class="primary-btn" style="margin-bottom:10px;" onclick="useGPS(); closeModals();">Use current location</button>
+    <div id="searchResults"></div>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = "au_weather_state_v3";
+const COASTAL_SPOTS = [
+  {name:"Port Phillip",lat:-37.872,lon:144.832},{name:"Sydney",lat:-33.856,lon:151.215},
+  {name:"Gold Coast",lat:-27.975,lon:153.431},{name:"Moreton Bay",lat:-27.383,lon:153.172},
+  {name:"Fremantle",lat:-32.056,lon:115.735},{name:"Glenelg",lat:-34.980,lon:138.508},
+  {name:"Hobart",lat:-42.883,lon:147.338},{name:"Darwin",lat:-12.463,lon:130.841},{name:"Cairns",lat:-16.920,lon:145.778}
+];
+const AU_STATIONS = [
+  ["Laverton RAAF, VIC",-37.8565,144.7566],["Melbourne Olympic Pk, VIC",-37.83,144.98],["Melbourne Airport, VIC",-37.67,144.83],
+  ["Essendon Airport, VIC",-37.73,144.91],["Moorabbin Airport, VIC",-37.98,145.10],["Avalon Airport, VIC",-38.04,144.47],
+  ["Point Wilson, VIC",-38.10,144.54],["Frankston, VIC",-38.15,145.16],["Geelong Racecourse, VIC",-38.17,144.38],
+  ["Cerberus, VIC",-38.37,145.22],["Scoresby, VIC",-37.87,145.26],["Coldstream, VIC",-37.72,145.41],
+  ["Ballarat, VIC",-37.51,143.79],["Bendigo, VIC",-36.74,144.33],["Mildura, VIC",-34.24,142.09],
+  ["Warrnambool, VIC",-38.30,142.45],["East Sale, VIC",-38.12,147.13],["Albury, NSW",-36.07,146.95],
+  ["Sydney Observatory Hill, NSW",-33.86,151.21],["Sydney Airport, NSW",-33.95,151.17],["Bankstown, NSW",-33.92,150.99],
+  ["Parramatta North, NSW",-33.79,151.02],["Penrith, NSW",-33.72,150.68],["Richmond RAAF, NSW",-33.60,150.78],
+  ["Wollongong Bellambi, NSW",-34.37,150.93],["Newcastle Nobbys, NSW",-32.92,151.80],["Canberra Airport, ACT",-35.31,149.20],
+  ["Wagga Wagga, NSW",-35.16,147.46],["Coffs Harbour, NSW",-30.31,153.12],["Dubbo, NSW",-32.22,148.58],
+  ["Broken Hill, NSW",-32.00,141.47],["Brisbane, QLD",-27.48,153.04],["Brisbane Airport, QLD",-27.39,153.13],
+  ["Amberley, QLD",-27.63,152.71],["Gold Coast Seaway, QLD",-27.94,153.43],["Sunshine Coast, QLD",-26.60,153.09],
+  ["Toowoomba, QLD",-27.54,151.91],["Rockhampton, QLD",-23.38,150.48],["Mackay, QLD",-21.12,149.22],
+  ["Townsville, QLD",-19.25,146.77],["Cairns Airport, QLD",-16.87,145.75],["Mount Isa, QLD",-20.68,139.49],
+  ["Adelaide West Tce, SA",-34.93,138.58],["Adelaide Airport, SA",-34.95,138.52],["Parafield, SA",-34.80,138.63],
+  ["Mount Gambier, SA",-37.75,140.77],["Port Augusta, SA",-32.51,137.72],["Perth Metro, WA",-31.92,115.87],
+  ["Perth Airport, WA",-31.93,115.98],["Swanbourne, WA",-31.96,115.76],["Rottnest Island, WA",-32.01,115.50],
+  ["Mandurah, WA",-32.52,115.71],["Albany, WA",-34.94,117.80],["Geraldton, WA",-28.80,114.70],
+  ["Kalgoorlie, WA",-30.79,121.45],["Broome, WA",-17.95,122.24],["Hobart Ellerslie Rd, TAS",-42.89,147.33],
+  ["Hobart Airport, TAS",-42.83,147.50],["Launceston Airport, TAS",-41.54,147.20],["Devonport, TAS",-41.17,146.43],
+  ["Darwin Airport, NT",-12.42,130.89],["Alice Springs, NT",-23.80,133.89]
+];
+
+let state = null;
+try { state = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch {}
+if (!state) state = { lat:-37.8565, lon:144.7566, name:"Laverton RAAF, VIC", tideSpot:null, stormglassKey:"" };
+
+let stnMap = null, activeStnPin = null, selectedStation = null, searchTimer = null, radarLoadedKey = "", lightningLoadedKey = "", activeMapLayer = "radar";
+const saveState = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
+const distKm = (a,b,c,d) => { const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2; return R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z)); };
+
+/* Layered Multi-Tone Weather Glyphs */
+function weatherGlyph(type, size = 26) {
+  const s = `width="${size}" height="${size}" viewBox="0 0 32 32" fill="none"`;
+  return ({
+    sun: `<svg ${s}><circle cx="16" cy="16" r="7.5" fill="#ff9f0a"/><circle cx="16" cy="16" r="11" fill="#ff9f0a" fill-opacity="0.22"/></svg>`,
+    moon: `<svg ${s}><path d="M22.5 18.8A9.5 9.5 0 0 1 11.2 7.5a9.5 9.5 0 1 0 11.3 11.3Z" fill="#e5e5ea"/></svg>`,
+    partly: `<svg ${s}><circle cx="20.5" cy="11.5" r="5.5" fill="#ff9f0a"/><path d="M9.5 24.5h12a4.5 4.5 0 0 0 .5-8.9 6 6 0 0 0-11.6-1.4A4.8 4.8 0 0 0 9.5 24.5Z" fill="#ffffff" fill-opacity="0.92"/></svg>`,
+    cloud: `<svg ${s}><path d="M8.5 23.5h14a5 5 0 0 0 .6-9.9 6.8 6.8 0 0 0-13.2-1.6A5.4 5.4 0 0 0 8.5 23.5Z" fill="#d1d1d6"/></svg>`,
+    drizzle: `<svg ${s}><path d="M8.5 20.5h14a4.8 4.8 0 0 0 .6-9.5 6.5 6.5 0 0 0-12.7-1.5A5.2 5.2 0 0 0 8.5 20.5Z" fill="#d1d1d6"/><path d="M11 23.5l-1 3M16 23.5l-1 3M21 23.5l-1 3" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round"/></svg>`,
+    rain: `<svg ${s}><path d="M8.5 20h14a4.8 4.8 0 0 0 .6-9.5 6.5 6.5 0 0 0-12.7-1.5A5.2 5.2 0 0 0 8.5 20Z" fill="#aeaeb2"/><path d="M10.5 22.5l-1.5 4.5M15.5 22.5l-1.5 4.5M20.5 22.5l-1.5 4.5" stroke="#32ade6" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    storm: `<svg ${s}><path d="M8.5 19.5h14a4.8 4.8 0 0 0 .6-9.5 6.5 6.5 0 0 0-12.7-1.5A5.2 5.2 0 0 0 8.5 19.5Z" fill="#8e8e93"/><path d="M16.5 18.5l-3 5.5h3.5l-2 5.5" stroke="#ffd60a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    fog: `<svg ${s}><path d="M6 13h20M4 17.5h24M7 22h18" stroke="#aeaeb2" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    wind: `<svg ${s}><path d="M5 12h15a3 3 0 1 0-2.8-4M5 17h18a3 3 0 1 1-2.8 4" stroke="#d1d1d6" stroke-width="2.2" stroke-linecap="round"/></svg>`
+  })[type] || `<svg ${s}><path d="M8.5 23.5h14a5 5 0 0 0 .6-9.9 6.8 6.8 0 0 0-13.2-1.6A5.4 5.4 0 0 0 8.5 23.5Z" fill="#d1d1d6"/></svg>`;
+}
+
+function setSkyTint(type) {
+  const tints = {
+    sun: "rgba(255, 159, 10, 0.25)",
+    partly: "rgba(90, 200, 250, 0.18)",
+    rain: "rgba(50, 173, 230, 0.22)",
+    drizzle: "rgba(50, 173, 230, 0.18)",
+    storm: "rgba(191, 90, 242, 0.22)",
+    moon: "rgba(94, 92, 230, 0.22)",
+    cloud: "rgba(142, 142, 147, 0.16)",
+    fog: "rgba(142, 142, 147, 0.14)"
+  };
+  document.getElementById("skyWash").style.setProperty("--sky-tint", tints[type] || "rgba(255, 159, 10, 0.18)");
+}
+
+function switchView(view, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + view).classList.add("active");
+  if (btn) btn.classList.add("active");
+  if (view === "map") switchMapLayer(activeMapLayer);
+}
+
+function switchMapLayer(layer) {
+  activeMapLayer = layer;
+  document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".map-layer").forEach(l => l.classList.remove("active"));
+  document.getElementById("seg-" + layer).classList.add("active");
+  document.getElementById("layer-" + layer).classList.add("active");
+
+  if (layer === "radar" && radarLoadedKey !== `${state.lat},${state.lon}`) {
+    radarLoadedKey = `${state.lat},${state.lon}`;
+    document.getElementById("radarFrame").src = `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=8&overlay=radar&product=radar&level=surface&lat=${state.lat.toFixed(3)}&lon=${state.lon.toFixed(3)}&detailLat=${state.lat.toFixed(3)}&detailLon=${state.lon.toFixed(3)}&marker=true&message=true`;
+  }
+  if (layer === "stations") {
+    setTimeout(() => { if (!stnMap) initStationsMap(); else stnMap.invalidateSize(); }, 60);
+  }
+  if (layer === "lightning" && lightningLoadedKey !== `${state.lat},${state.lon}`) {
+    loadLightning(7, state.lat, state.lon);
+  }
+}
+
+function loadLightning(zoom, lat, lon) {
+  lightningLoadedKey = `${lat},${lon}`;
+  document.getElementById("lightningFrame").src = `https://map.blitzortung.org/index.php?interactive=1&NavigationControl=1&FullScreenControl=0&Cookies=0&InfoDiv=0&MenuButtonDiv=0&ScaleControl=1&LinksCheckboxChecked=0&MapStyle=2&MapStyleRangeValue=10&Advertisment=0#${zoom}/${lat.toFixed(3)}/${lon.toFixed(3)}`;
+}
+
+function openSearch() { document.getElementById("searchModal").classList.add("open"); setTimeout(() => document.getElementById("searchInput").focus(), 100); }
+function closeModals() { document.querySelectorAll(".sheet-bg").forEach(m => m.classList.remove("open")); }
+
+function useGPS() {
+  if (!navigator.geolocation) return alert("GPS not supported.");
+  document.getElementById("topLocName").textContent = "Locating...";
+  navigator.geolocation.getCurrentPosition(async pos => {
+    state.lat = +pos.coords.latitude.toFixed(4); state.lon = +pos.coords.longitude.toFixed(4);
+    state.name = `${state.lat.toFixed(2)}, ${state.lon.toFixed(2)}`; state.tideSpot = null;
+    try { const r = await fetch(`https://api.weather.bom.gov.au/v1/locations?search=${state.lat},${state.lon}`); if (r.ok) { const j = await r.json(); if (j.data?.[0]) state.name = `${j.data[0].name}, ${j.data[0].state}`; } } catch {}
+    saveState(); refreshAll();
+  }, () => { document.getElementById("topLocName").textContent = state.name.split(",")[0]; }, { enableHighAccuracy:true, timeout:10000 });
+}
+
+function debouncedSearch(q) {
+  clearTimeout(searchTimer);
+  const box = document.getElementById("searchResults");
+  if (q.trim().length < 2) { box.innerHTML = ""; return; }
+  searchTimer = setTimeout(async () => {
+    box.innerHTML = "<div style='color:var(--sub);font-size:14px;'>Searching...</div>";
+    try {
+      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&countryCode=AU`);
+      const j = await r.json();
+      if (!j.results?.length) { box.innerHTML = "<div style='color:var(--sub);font-size:14px;'>No places found.</div>"; return; }
+      box.innerHTML = j.results.map(p => {
+        const obj = { lat:p.latitude, lon:p.longitude, name:p.name + (p.admin1 ? ", " + abbrState(p.admin1) : "") };
+        return `<div class="res-item" onclick='selectPlace(${JSON.stringify(obj).replace(/'/g, "&#39;")})'><strong>${p.name}</strong> <span style="color:var(--sub)">${p.admin1 || ""}</span></div>`;
+      }).join("");
+    } catch {}
+  }, 280);
+}
+
+const abbrState = s => ({"New South Wales":"NSW","Victoria":"VIC","Queensland":"QLD","Western Australia":"WA","South Australia":"SA","Tasmania":"TAS","Northern Territory":"NT","Australian Capital Territory":"ACT"}[s] || s);
+function selectPlace(p) { state.lat = p.lat; state.lon = p.lon; state.name = p.name; state.tideSpot = null; saveState(); closeModals(); refreshAll(); }
+
+function bomIconToType(desc) {
+  const d = (desc || "").toLowerCase();
+  if (d.includes("storm") || d.includes("thunder")) return "storm";
+  if (d.includes("heavy_shower") || d.includes("rain")) return "rain";
+  if (d.includes("shower")) return "drizzle";
+  if (d.includes("partly_cloudy") || d.includes("mostly_sunny")) return "partly";
+  if (d.includes("cloudy") || d.includes("overcast")) return "cloud";
+  if (d.includes("fog") || d.includes("haze")) return "fog";
+  if (d.includes("wind")) return "wind";
+  if (d.includes("night")) return "moon";
+  return "sun";
+}
+
+function wmoToInfo(c) {
+  if (c === 0) return ["Clear","sun"]; if (c <= 2) return ["Partly Cloudy","partly"]; if (c === 3) return ["Cloudy","cloud"];
+  if (c <= 48) return ["Fog","fog"]; if (c <= 57) return ["Drizzle","drizzle"];
+  if (c <= 67 || (c >= 80 && c <= 82)) return ["Rain","rain"]; if (c >= 95) return ["Storms","storm"];
+  return ["Fair","partly"];
+}
+
+const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString("en-AU", { hour:"numeric", minute:"2-digit", hour12:true }) : "--";
+const fmtHour = iso => new Date(iso).toLocaleTimeString("en-AU", { hour:"numeric", hour12:true }).replace(" ", "");
+
+function uvMeta(u) {
+  if (u == null) return { cat:"--", color:"#8e8e93", adv:"No UV data." };
+  if (u < 3) return { cat:"Low", color:"#30d158", adv:"No sun protection required unless outside for extended periods." };
+  if (u < 6) return { cat:"Moderate", color:"#ffd60a", adv:"Slip on a shirt, slop on SPF50+, slap on a hat." };
+  if (u < 8) return { cat:"High", color:"#ff9f0a", adv:"Sun protection essential. Seek shade during midday hours." };
+  if (u < 11) return { cat:"Very High", color:"#ff453a", adv:"Extra protection required. Avoid direct sun between 10am and 3pm." };
+  return { cat:"Extreme", color:"#bf5af2", adv:"Unprotected skin can burn in minutes. Stay in shade." };
+}
+
+async function fetchBomEndpoint(gh, path) {
+  let r = await fetch(`https://api.weather.bom.gov.au/v1/locations/${gh}/${path}`);
+  if (!r.ok && gh.length > 6) r = await fetch(`https://api.weather.bom.gov.au/v1/locations/${gh.slice(0,6)}/${path}`);
+  if (!r.ok) throw new Error("BOM " + r.status);
+  return r.json();
+}
+
+async function fetchBomAtCoords(lat, lon) {
+  const locRes = await fetch(`https://api.weather.bom.gov.au/v1/locations?search=${lat},${lon}`);
+  if (!locRes.ok) throw new Error("loc");
+  const first = (await locRes.json()).data?.[0];
+  if (!first) throw new Error("none");
+  const gh = first.geohash || first.id.split("-").pop();
+  const [o, d] = await Promise.allSettled([fetchBomEndpoint(gh,"observations"), fetchBomEndpoint(gh,"forecasts/daily")]);
+  return { place:first, obs:o.status==="fulfilled"?o.value.data:null, daily:d.status==="fulfilled"?d.value.data:null };
+}
+
+async function loadWeather() {
+  const btn = document.getElementById("refreshBtn");
+  if (btn) btn.classList.add("spinning");
+  document.getElementById("topLocName").textContent = state.name.split(",")[0];
+  document.getElementById("syncTime").textContent = "Updating...";
+  try {
+    const omUrl = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,uv_index_clear_sky&hourly=temperature_2m,precipitation_probability,uv_index,uv_index_clear_sky,weather_code&daily=temperature_2m_max,temperature_2m_min,uv_index_max,uv_index_clear_sky_max,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset&timezone=auto&forecast_days=7`;
+    const omPromise = fetch(omUrl, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    let bomObs = null, bomDaily = null, bomUsed = false;
+    try { const b = await fetchBomAtCoords(state.lat, state.lon); bomObs = b.obs; bomDaily = b.daily; if (bomObs || bomDaily) bomUsed = true; } catch {}
+    const om = await omPromise;
+
+    const nowTime = new Date().toLocaleTimeString("en-AU", { hour:"numeric", minute:"2-digit", hour12:true });
+    document.getElementById("syncTime").textContent = `${bomUsed ? (bomObs?.station?.name || "BOM") : "Open-Meteo"} · ${nowTime}`;
+    document.getElementById("sourceTag").textContent = bomUsed ? "BOM Live" : "Open-Meteo";
+
+    const curTemp = bomObs?.temp ?? om.current.temperature_2m;
+    const curFeels = bomObs?.temp_feels_like ?? om.current.apparent_temperature;
+    const todayBom = bomDaily?.[0];
+    const [omCond, omType] = wmoToInfo(om.current.weather_code);
+    const activeType = todayBom?.icon_descriptor ? bomIconToType(todayBom.icon_descriptor) : omType;
+
+    setSkyTint(activeType);
+    const hi = todayBom?.temp_max ?? Math.round(om.daily.temperature_2m_max[0]) ?? "--";
+    const lo = todayBom?.temp_min ?? Math.round(om.daily.temperature_2m_min[0]) ?? "--";
+    document.getElementById("curTemp").textContent = curTemp != null ? `${Math.round(Number(curTemp))}°` : "--°";
+    document.getElementById("curCond").textContent = todayBom?.short_text || omCond;
+    document.getElementById("heroMeta").textContent = `H:${hi}°  L:${lo}°  ·  Feels like ${curFeels != null ? Math.round(Number(curFeels)) + "°" : "--"}`;
+
+    document.getElementById("statRain").textContent = `${todayBom?.rain?.chance ?? om.daily.precipitation_probability_max[0] ?? 0}%`;
+    document.getElementById("statRainSub").textContent = bomObs?.rain_since_9am != null ? `Since 9am: ${bomObs.rain_since_9am} mm` : `Est: ${om.daily.precipitation_sum[0]} mm`;
+    document.getElementById("statWind").textContent = `${bomObs?.wind?.speed_kilometre ?? Math.round(om.current.wind_speed_10m)} km/h`;
+    document.getElementById("statWindSub").textContent = `${bomObs?.wind?.direction || ""} · Humidity ${bomObs?.humidity ?? om.current.relative_humidity_2m ?? "--"}%`.replace(/^ · /, "");
+
+    const omPeakClear = Math.round(om.daily.uv_index_clear_sky_max?.[0] ?? om.daily.uv_index_max?.[0] ?? 0);
+    const uvMax = todayBom?.uv?.max_index ?? omPeakClear;
+    const uvNow = Math.round((om.current.uv_index ?? 0) * 10) / 10;
+    const peakMeta = uvMeta(uvMax);
+    const nowMeta = uvMeta(uvNow);
+
+    document.getElementById("statUvNow").textContent = `${uvMax} ${peakMeta.cat}`;
+    document.getElementById("statUvSub").textContent = `Now: ${uvNow} (${nowMeta.cat})`;
+
+    document.getElementById("uvBigNum").textContent = uvMax;
+    document.getElementById("uvCatLabel").textContent = `${peakMeta.cat} Peak`;
+    document.getElementById("uvNeedle").style.left = `${Math.min(100, (uvMax / 13) * 100)}%`;
+    document.getElementById("uvAdviceText").textContent = `${peakMeta.adv} Currently ${uvNow} (${nowMeta.cat}).`;
+    const uvS = todayBom?.uv?.start_time ? fmtTime(todayBom.uv.start_time) : null, uvE = todayBom?.uv?.end_time ? fmtTime(todayBom.uv.end_time) : null;
+    document.getElementById("uvWindow").textContent = (uvS && uvE) ? `${uvS} – ${uvE}` : "When UV ≥ 3";
+    document.getElementById("uvPeak").textContent = `${uvMax} (${peakMeta.cat})`;
+    document.getElementById("sunTimes").textContent = `${fmtTime(todayBom?.astronomical?.sunrise_time || om.daily.sunrise[0])} / ${fmtTime(todayBom?.astronomical?.sunset_time || om.daily.sunset[0])}`;
+
+    const nowMs = Date.now();
+    let sIdx = om.hourly.time.findIndex(t => new Date(t).getTime() >= nowMs - 3600000);
+    if (sIdx < 0) sIdx = 0;
+    let hHtml = "";
+    for (let i = sIdx; i < Math.min(sIdx + 24, om.hourly.time.length); i++) {
+      const [, tp] = wmoToInfo(om.hourly.weather_code[i]), pr = om.hourly.precipitation_probability[i] ?? 0;
+      const isNow = i === sIdx;
+      hHtml += `<div class="h-item ${isNow ? "now" : ""}"><div class="h-time">${isNow ? "Now" : fmtHour(om.hourly.time[i])}</div><div>${weatherGlyph(tp, 28)}</div><div class="h-rain">${pr >= 15 ? pr + "%" : ""}</div><div class="h-temp">${Math.round(om.hourly.temperature_2m[i])}°</div></div>`;
+    }
+    document.getElementById("hourlyStrip").innerHTML = hHtml;
+
+    const todayStr = om.daily.time[0];
+    let uvHtml = "";
+    for (let i = 0; i < om.hourly.time.length; i++) {
+      if (!om.hourly.time[i].startsWith(todayStr)) continue;
+      const hr = new Date(om.hourly.time[i]).getHours();
+      if (hr < 6 || hr > 20) continue;
+      const val = om.hourly.uv_index_clear_sky?.[i] ?? om.hourly.uv_index[i] ?? 0;
+      uvHtml += `<div class="uv-col"><div class="uv-bar" style="height:${Math.max(4,Math.min(100,(val/14)*100))}%;background:${uvMeta(val).color};"></div><div class="uv-lbl">${hr>12?(hr-12)+'p':hr===12?'12p':hr+'a'}</div></div>`;
+    }
+    document.getElementById("uvBars").innerHTML = uvHtml;
+
+    const days = bomDaily?.length ? bomDaily.slice(0, 7).map((d, i) => ({
+      label: i===0 ? "Today" : new Date(d.date).toLocaleDateString("en-AU",{weekday:"short"}), type:bomIconToType(d.icon_descriptor),
+      short:d.short_text||"", ext:d.extended_text||"", hi:d.temp_max??Math.round(om.daily.temperature_2m_max[i]??25),
+      lo:d.temp_min??Math.round(om.daily.temperature_2m_min[i]??15), rain:d.rain?.chance
+    })) : om.daily.time.map((t, i) => {
+      const [desc, tp] = wmoToInfo(om.daily.weather_code[i]);
+      return { label:i===0?"Today":new Date(t).toLocaleDateString("en-AU",{weekday:"short"}), type:tp, short:desc, ext:`Rain chance ${om.daily.precipitation_probability_max[i]}%.`, hi:Math.round(om.daily.temperature_2m_max[i]), lo:Math.round(om.daily.temperature_2m_min[i]), rain:om.daily.precipitation_probability_max[i] };
+    });
+    const wMin = Math.min(...days.map(d => d.lo)), wMax = Math.max(...days.map(d => d.hi)), span = Math.max(1, wMax - wMin);
+    document.getElementById("dailyList").innerHTML = days.map(d => `<div class="d-row" onclick="this.classList.toggle('open')"><span class="d-name">${d.label}</span><span>${weatherGlyph(d.type, 24)}</span><span class="d-lo">${d.lo}°</span><div class="d-bar-bg"><div class="d-bar-fill" style="left:${((d.lo-wMin)/span)*100}%;width:${Math.max(8,((d.hi-d.lo)/span)*100)}%;"></div></div><span class="d-hi">${d.hi}°</span><div class="d-detail">${d.ext || d.short}</div></div>`).join("");
+  } catch (err) {
+    document.getElementById("syncTime").textContent = "Offline";
+  } finally {
+    if (btn) btn.classList.remove("spinning");
+  }
+}
+
+function initStationsMap() {
+  stnMap = L.map("stationsMap", { zoomControl:false }).setView([-27.5, 134.5], 4);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom:16, zIndex:1 }).addTo(stnMap);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom:16, zIndex:15, opacity:0.9 }).addTo(stnMap);
+  AU_STATIONS.forEach(([n, la, lo]) => {
+    const m = L.circleMarker([la, lo], { radius:6, color:"#ffffff", fillColor:"#2c2c2e", fillOpacity:0.95, weight:1.5 }).addTo(stnMap);
+    m.on("click", () => inspectStation(n, la, lo, m));
+  });
+  setTimeout(() => stnMap.setView([state.lat, state.lon], 9, { animate:true }), 300);
+}
+
+const zoomStationsAU = () => stnMap && stnMap.setView([-27.5, 134.5], 4, { animate:true });
+const zoomStationsLocal = () => stnMap && stnMap.setView([state.lat, state.lon], 9, { animate:true });
+
+async function inspectStation(label, lat, lon, marker) {
+  if (activeStnPin) activeStnPin.setStyle({ fillColor:"#2c2c2e", radius:6 });
+  activeStnPin = marker; marker.setStyle({ fillColor:"#ff9f0a", radius:8 });
+  document.getElementById("stnPanel").classList.add("open");
+  document.getElementById("stnTitle").textContent = label;
+  document.getElementById("stnMeta").textContent = "Reading live station...";
+  selectedStation = { name:label, lat, lon };
+  try {
+    const b = await fetchBomAtCoords(lat, lon), obs = b.obs, km = Math.round(distKm(state.lat, state.lon, lat, lon));
+    selectedStation = { name: obs?.station?.name ? `${obs.station.name}, ${b.place?.state||"AU"}` : label, lat, lon };
+    document.getElementById("stnTitle").textContent = obs?.station?.name || label;
+    document.getElementById("stnMeta").textContent = `${km} km away`;
+    document.getElementById("stnTemp").textContent = obs?.temp!=null ? `${obs.temp.toFixed(1)}°` : "--";
+    document.getElementById("stnFeels").textContent = obs?.temp_feels_like!=null ? `${obs.temp_feels_like.toFixed(1)}°` : "--";
+    document.getElementById("stnWind").textContent = obs?.wind?.speed_kilometre!=null ? `${obs.wind.speed_kilometre} ${obs.wind.direction||""}` : "--";
+    document.getElementById("stnRain").textContent = obs?.rain_since_9am!=null ? `${obs.rain_since_9am} mm` : "--";
+  } catch { document.getElementById("stnMeta").textContent = "Station offline"; }
+}
+
+function applySelectedStation() {
+  if (!selectedStation) return;
+  state.lat = selectedStation.lat; state.lon = selectedStation.lon; state.name = selectedStation.name; state.tideSpot = null;
+  saveState(); refreshAll(); switchView("today", document.getElementById("tab-today"));
+}
+
+function renderCoastalPresets(activeName) {
+  document.getElementById("coastalPresets").innerHTML = COASTAL_SPOTS.map((s, i) => `<button class="spot-chip ${activeName===s.name?"active":""}" onclick="pickTidePreset(${i})">${s.name}</button>`).join("");
+}
+
+function pickTidePreset(i) { state.tideSpot = COASTAL_SPOTS[i]; saveState(); loadTides(); }
+
+async function loadTides(fallbackSpot = null) {
+  let spot = fallbackSpot || state.tideSpot || { name:state.name, lat:state.lat, lon:state.lon };
+  renderCoastalPresets(spot.name);
+  let marineJson = null;
+  try {
+    const r = await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${spot.lat}&longitude=${spot.lon}&hourly=sea_level_height_msl,wave_height,swell_wave_height,sea_surface_temperature&timezone=auto&forecast_days=3`);
+    if (r.ok) marineJson = await r.json();
+  } catch {}
+  const times = marineJson?.hourly?.time || [], heights = marineJson?.hourly?.sea_level_height_msl || [], valid = heights.filter(v => v !== null);
+  if (!valid.length && !fallbackSpot && !state.tideSpot) {
+    let nearest = null, bestD = Infinity;
+    for (const c of COASTAL_SPOTS) { const d = distKm(state.lat, state.lon, c.lat, c.lon); if (d < bestD) { bestD = d; nearest = c; } }
+    if (nearest && bestD <= 80) return loadTides(nearest);
+  }
+  const nowMs = Date.now();
+  if (times.length) {
+    let idxNow = times.findIndex(t => new Date(t).getTime() >= nowMs - 3600000);
+    if (idxNow < 0) idxNow = 0;
+    const wh = marineJson.hourly.wave_height?.[idxNow], sh = marineJson.hourly.swell_wave_height?.[idxNow], wt = marineJson.hourly.sea_surface_temperature?.[idxNow];
+    document.getElementById("swellVal").textContent = wh != null ? `${wh} m (Swell ${sh ?? "--"} m)` : "--";
+    document.getElementById("waterTempVal").textContent = wt != null ? `${wt.toFixed(1)} °C` : "--";
+  }
+  if (!valid.length) {
+    document.getElementById("tideSourceTag").textContent = "Inland";
+    document.getElementById("tideLocationNote").textContent = "Select a coastal spot above";
+    document.getElementById("tideSvg").innerHTML = "";
+    document.getElementById("tideExtremesList").innerHTML = "<div class='kv-row'><span>Select a coast above</span><strong>--</strong></div>";
+    document.getElementById("statTideNext").textContent = "Inland";
+    document.getElementById("statTideSub").textContent = "Tap for coastal tides";
+    return;
+  }
+  document.getElementById("tideSourceTag").textContent = spot.name;
+  document.getElementById("tideLocationNote").textContent = "36-Hour Sea Level";
+  let idxNow = times.findIndex(t => new Date(t).getTime() >= nowMs - 3600000);
+  if (idxNow < 0) idxNow = 0;
+  const extremes = [];
+  for (let i = 1; i < heights.length - 1; i++) {
+    const a = heights[i-1], b = heights[i], c = heights[i+1];
+    if (a == null || b == null || c == null) continue;
+    const isHigh = b > a && b >= c, isLow = b < a && b <= c;
+    if (isHigh || isLow) {
+      const denom = (a - 2*b + c), delta = denom !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / denom)) : 0;
+      const peakH = b - 0.25 * (a - c) * delta, tMs = new Date(times[i]).getTime() + delta * 3600000;
+      if (tMs >= nowMs - 1800000) extremes.push({ type:isHigh ? "High" : "Low", time:tMs, height:peakH });
+    }
+  }
+  drawTideChart(times.slice(idxNow, idxNow + 36), heights.slice(idxNow, idxNow + 36), nowMs);
+  if (extremes[0]) {
+    document.getElementById("statTideNext").textContent = `${extremes[0].type} ${fmtTime(extremes[0].time)}`;
+    document.getElementById("statTideSub").textContent = `${spot.name} · ${extremes[0].height >= 0 ? "+" : ""}${extremes[0].height.toFixed(2)} m`;
+  }
+  document.getElementById("tideExtremesList").innerHTML = extremes.slice(0, 8).map(e =>
+    `<div class="kv-row"><span><strong style="color:${e.type==="High"?"var(--amber)":"var(--sky)"}">${e.type}</strong> · ${new Date(e.time).toLocaleDateString("en-AU",{weekday:"short"})} ${fmtTime(e.time)}</span><strong>${e.height >= 0 ? "+" : ""}${e.height.toFixed(2)} m</strong></div>`
+  ).join("");
+}
+
+function drawTideChart(times, heights, nowMs) {
+  const svg = document.getElementById("tideSvg"), valid = heights.filter(h => h != null);
+  if (valid.length < 2) { svg.innerHTML = ""; return; }
+  const minH = Math.min(...valid) - 0.15, maxH = Math.max(...valid) + 0.15, W = 360, H = 144, pad = 10;
+  const coords = heights.map((h, i) => [pad + (i / (heights.length - 1)) * (W - pad * 2), H - pad - (((h ?? minH) - minH) / (maxH - minH || 1)) * (H - pad * 2)]);
+  const linePath = coords.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(" ");
+  const areaPath = `${linePath} L${coords[coords.length-1][0]},${H-pad} L${coords[0][0]},${H-pad} Z`;
+  const t0 = new Date(times[0]).getTime(), tEnd = new Date(times[times.length-1]).getTime();
+  const nowX = pad + Math.max(0, Math.min(1, (nowMs - t0) / (tEnd - t0 || 1))) * (W - pad * 2);
+  svg.innerHTML = `<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#32ade6" stop-opacity="0.32"/><stop offset="100%" stop-color="#32ade6" stop-opacity="0.0"/></linearGradient></defs><path d="${areaPath}" fill="url(#tg)"/><path d="${linePath}" fill="none" stroke="#32ade6" stroke-width="2.5" stroke-linejoin="round"/><line x1="${nowX}" y1="${pad}" x2="${nowX}" y2="${H-pad}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${nowX}" cy="${H/2}" r="4" fill="#ffffff"/>`;
+}
+
+function refreshAll() {
+  loadWeather();
+  loadTides();
+  radarLoadedKey = "";
+  lightningLoadedKey = "";
+  if (document.getElementById("view-map").classList.contains("active")) switchMapLayer(activeMapLayer);
+}
+
+refreshAll();
+</script>
+</body>
+</html>
