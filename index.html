@@ -195,16 +195,16 @@
     <div class="daily-wrap" id="dailyList"></div>
   </div>
 
-  <!-- TAB 2: RADAR (IFRAME EMBED) -->
+  <!-- TAB 2: RADAR -->
   <div id="tab-radar" class="content map-tab">
     <div class="map-stage"><iframe id="radarFrame" title="Live Weather Radar" loading="lazy" allowfullscreen></iframe></div>
     <div class="stn-bar">
       <div class="stn-actions">
-        <button class="stn-mini-btn" id="radarBomBtn" onclick="loadRadarEmbed('bom', 7, state.lat, state.lon)">BOM Live</button>
-        <button class="stn-mini-btn primary" id="radarWindyBtn" onclick="loadRadarEmbed('windy', 8, state.lat, state.lon)">Windy BOM</button>
-        <a class="stn-mini-btn" id="radarExtLink" href="https://weather.bom.gov.au/" target="_blank" rel="noopener">Full BOM</a>
+        <button class="stn-mini-btn" onclick="loadRadarEmbed(4, -26.5, 134.5)">All AU</button>
+        <button class="stn-mini-btn primary" onclick="loadRadarEmbed(8, state.lat, state.lon)">Near Me</button>
+        <a class="stn-mini-btn" id="radarExtLink" href="https://www.windy.com/-Weather-radar-radar" target="_blank" rel="noopener">Full Map</a>
       </div>
-      <div class="muted-note" style="font-family:var(--mono);font-size:11.5px;display:flex;justify-content:space-between;"><span id="radarSourceLabel">LIVE RADAR · BOM / WINDY</span><span>TAP WINDY IF BOM BLOCKS</span></div>
+      <div class="muted-note" style="font-family:var(--mono);font-size:11.5px;display:flex;justify-content:space-between;"><span>LIVE RADAR · WINDY BOM FEED</span><span>PINCH TO ZOOM</span></div>
     </div>
   </div>
 
@@ -351,9 +351,8 @@ try { state = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch {}
 if (!state) {
   let old = null;
   try { old = JSON.parse(localStorage.getItem("au_weather_state_v2") || localStorage.getItem("au_weather_state") || "null"); } catch {}
-  state = { lat:-37.8565, lon:144.7566, name:"Laverton RAAF, VIC", tideSpot:null, stormglassKey:old?.stormglassKey || "", radarProvider:"bom" };
+  state = { lat:-37.8565, lon:144.7566, name:"Laverton RAAF, VIC", tideSpot:null, stormglassKey:old?.stormglassKey || "" };
 }
-if (!state.radarProvider) state.radarProvider = "bom";
 
 let stnMap = null, stnMarkers = [], activeStnPin = null, selectedStation = null, searchTimer = null, lightningLoadedKey = "", radarLoadedKey = "";
 
@@ -381,32 +380,15 @@ function switchTab(tab, btn) {
   document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
   document.getElementById("tab-" + tab).classList.add("active");
   btn.classList.add("active");
-  if (tab === "radar" && radarLoadedKey !== `${state.radarProvider},${state.lat},${state.lon}`) loadRadarEmbed(state.radarProvider, 7, state.lat, state.lon);
+  if (tab === "radar" && radarLoadedKey !== `${state.lat},${state.lon}`) loadRadarEmbed(8, state.lat, state.lon);
   if (tab === "stations") setTimeout(() => { if (!stnMap) initStationsMap(); else stnMap.invalidateSize(); }, 80);
   if (tab === "lightning" && lightningLoadedKey !== `${state.lat},${state.lon}`) loadLightning(7, state.lat, state.lon);
 }
 
-function loadRadarEmbed(provider, zoom, lat, lon) {
-  state.radarProvider = provider || "bom";
-  saveState();
-  radarLoadedKey = `${state.radarProvider},${lat},${lon}`;
-  const frame = document.getElementById("radarFrame");
-  const bomBtn = document.getElementById("radarBomBtn");
-  const windyBtn = document.getElementById("radarWindyBtn");
-  const extLink = document.getElementById("radarExtLink");
-  const label = document.getElementById("radarSourceLabel");
-
-  bomBtn.classList.toggle("primary", state.radarProvider === "bom");
-  windyBtn.classList.toggle("primary", state.radarProvider === "windy");
-  extLink.href = `https://weather.bom.gov.au/`;
-
-  if (state.radarProvider === "bom") {
-    frame.src = `https://weather.bom.gov.au/`;
-    label.textContent = "LIVE RADAR · BOM PORTAL";
-  } else {
-    frame.src = `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=${zoom}&overlay=radar&product=radar&level=surface&lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&detailLat=${lat.toFixed(3)}&detailLon=${lon.toFixed(3)}&marker=true&message=true`;
-    label.textContent = "LIVE RADAR · WINDY BOM FEED";
-  }
+function loadRadarEmbed(zoom, lat, lon) {
+  radarLoadedKey = `${lat},${lon}`;
+  document.getElementById("radarFrame").src = `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=${zoom}&overlay=radar&product=radar&level=surface&lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&detailLat=${lat.toFixed(3)}&detailLon=${lon.toFixed(3)}&marker=true&message=true`;
+  document.getElementById("radarExtLink").href = `https://www.windy.com/-Weather-radar-radar?radar,${lat.toFixed(4)},${lon.toFixed(4)},${zoom}`;
 }
 
 function loadLightning(zoom, lat, lon) {
@@ -756,7 +738,7 @@ function drawTideChart(times, heights, nowMs) {
 function refreshAll() {
   loadWeather();
   loadTides();
-  if (document.getElementById("tab-radar").classList.contains("active")) loadRadarEmbed(state.radarProvider, 7, state.lat, state.lon);
+  if (document.getElementById("tab-radar").classList.contains("active")) loadRadarEmbed(8, state.lat, state.lon);
   else radarLoadedKey = "";
   if (document.getElementById("tab-lightning").classList.contains("active")) loadLightning(7, state.lat, state.lon);
   else lightningLoadedKey = "";
