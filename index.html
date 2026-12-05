@@ -10,7 +10,7 @@
   <title>Aussie Weather</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400..700&family=Outfit:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,300..700&family=Outfit:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23000000'/%3E%3Ccircle cx='25' cy='11' r='5' fill='%23ff9f0a'/%3E%3Cpath d='M11 25h13a5 5 0 0 0 .5-9.9 6.5 6.5 0 0 0-12.6-1.5A5.2 5.2 0 0 0 11 25Z' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E" />
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Aussie%20Weather%22%2C%22short_name%22%3A%22Weather%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -76,7 +76,7 @@
     }
     .nav-loc {
       font-family: var(--display);
-      font-size: 18px; font-weight: 600; letter-spacing: -0.2px;
+      font-size: 18px; font-weight: 500; letter-spacing: -0.2px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       max-width: 100%; display: flex; align-items: center; gap: 5px;
     }
@@ -98,14 +98,14 @@
     }
     .view.map-view.active { display: flex; }
 
-    /* Borderless Hero with Medium-Weight Geometric Numerals */
+    /* Borderless Hero with Lighter Geometric Numerals */
     .hero {
       text-align: center;
       padding: 16px 8px 24px 8px;
     }
     .hero-temp {
       font-family: var(--hero-num);
-      font-size: 92px; font-weight: 500; line-height: 0.94;
+      font-size: 92px; font-weight: 300; line-height: 0.94;
       letter-spacing: -3px; color: var(--text);
       margin-left: 14px;
     }
@@ -115,7 +115,7 @@
       margin-top: 10px; letter-spacing: -0.1px;
     }
     .hero-meta {
-      font-size: 14.5px; font-weight: 500; color: var(--sub);
+      font-size: 14.5px; font-weight: 400; color: var(--sub);
       margin-top: 4px;
     }
 
@@ -134,7 +134,7 @@
     }
     .block-title {
       font-family: var(--display);
-      font-size: 13px; font-weight: 600; color: var(--sub);
+      font-size: 13px; font-weight: 500; color: var(--sub);
       letter-spacing: 0.1px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center;
     }
@@ -152,10 +152,10 @@
       padding: 8px 4px; border-radius: 16px;
     }
     .h-item.now { background: rgba(255, 255, 255, 0.08); }
-    .h-time { font-size: 12.5px; font-weight: 500; color: var(--sub); }
-    .h-item.now .h-time { color: var(--text); font-weight: 600; }
-    .h-rain { font-size: 11.5px; font-weight: 600; color: var(--sky); min-height: 14px; }
-    .h-temp { font-family: var(--hero-num); font-size: 16px; font-weight: 500; color: var(--text); }
+    .h-time { font-size: 12.5px; font-weight: 400; color: var(--sub); }
+    .h-item.now .h-time { color: var(--text); font-weight: 500; }
+    .h-rain { font-size: 11.5px; font-weight: 500; color: var(--sky); min-height: 14px; }
+    .h-temp { font-family: var(--hero-num); font-size: 16px; font-weight: 400; color: var(--text); }
 
     /* 7-Day Forecast Rows */
     .d-row {
@@ -167,9 +167,9 @@
     }
     .d-row:first-child { border-top: none; padding-top: 2px; }
     .d-row:active { background: rgba(255, 255, 255, 0.04); }
-    .d-name { font-family: var(--display); font-weight: 500; }
-    .d-lo { font-family: var(--hero-num); font-size: 15px; color: var(--dim); text-align: right; font-weight: 400; }
-    .d-hi { font-family: var(--hero-num); font-size: 15.5px; color: var(--text); text-align: right; font-weight: 500; }
+    .d-name { font-family: var(--display); font-weight: 400; }
+    .d-lo { font-family: var(--hero-num); font-size: 15px; color: var(--dim); text-align: right; font-weight: 300; }
+    .d-hi { font-family: var(--hero-num); font-size: 15.5px; color: var(--text); text-align: right; font-weight: 400; }
     .d-bar-bg {
       height: 5px; border-radius: 99px;
       background: rgba(255, 255, 255, 0.1);
@@ -198,8 +198,8 @@
       display: flex; flex-direction: column; justify-content: space-between;
       min-height: 118px;
     }
-    .tile-lbl { font-family: var(--display); font-size: 13px; font-weight: 500; color: var(--sub); }
-    .tile-val { font-family: var(--hero-num); font-size: 25px; font-weight: 500; letter-spacing: -0.4px; margin: 6px 0 4px 0; }
+    .tile-lbl { font-family: var(--display); font-size: 13px; font-weight: 400; color: var(--sub); }
+    .tile-val { font-family: var(--hero-num); font-size: 25px; font-weight: 400; letter-spacing: -0.4px; margin: 6px 0 4px 0; }
     .tile-foot { font-size: 13px; color: var(--sub); }
 
     /* Unified Map Tab with Segmented Control */
@@ -214,7 +214,7 @@
       font-family: var(--display); font-size: 13px; font-weight: 500;
       padding: 7px 4px; border-radius: 999px; cursor: pointer;
     }
-    .seg-btn.active { background: rgba(255, 255, 255, 0.16); color: var(--text); font-weight: 600; }
+    .seg-btn.active { background: rgba(255, 255, 255, 0.16); color: var(--text); font-weight: 500; }
     .map-layer { display: none; flex: 1; width: 100%; height: 100%; position: relative; }
     .map-layer.active { display: flex; flex-direction: column; }
     #radarFrame, #stationsMap, #lightningFrame { width: 100%; height: 100%; border: 0; background: #000000; flex: 1; }
@@ -239,10 +239,10 @@
     .stn-sheet.open { display: block; }
     .stn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
     .stn-k { font-size: 11px; color: var(--sub); }
-    .stn-v { font-family: var(--hero-num); font-size: 16px; font-weight: 500; margin-top: 2px; }
+    .stn-v { font-family: var(--hero-num); font-size: 16px; font-weight: 400; margin-top: 2px; }
 
     /* UV & Tides */
-    .uv-big { font-family: var(--hero-num); font-size: 68px; font-weight: 500; line-height: 1; letter-spacing: -2px; }
+    .uv-big { font-family: var(--hero-num); font-size: 68px; font-weight: 300; line-height: 1; letter-spacing: -2px; }
     .uv-track {
       position: relative; height: 6px; border-radius: 99px; margin: 14px 0;
       background: linear-gradient(90deg, #30d158 0%, #ffd60a 32%, #ff9f0a 58%, #ff453a 82%, #bf5af2 100%);
@@ -296,7 +296,7 @@
       display: grid; place-items: center;
       transition: background 0.18s ease, color 0.18s ease;
     }
-    .tab-btn.active { color: var(--text); font-weight: 600; }
+    .tab-btn.active { color: var(--text); font-weight: 500; }
     .tab-btn.active .tab-pill { background: rgba(255, 255, 255, 0.14); color: var(--text); }
 
     /* Pixel Bottom Sheet Modal */
@@ -324,7 +324,7 @@
     .primary-btn {
       width: 100%; padding: 13px; border-radius: 999px; border: none;
       background: var(--text); color: #000000;
-      font-family: var(--display); font-size: 14.5px; font-weight: 600; cursor: pointer;
+      font-family: var(--display); font-size: 14.5px; font-weight: 500; cursor: pointer;
     }
     .res-item {
       padding: 13px 6px; border-bottom: 1px solid var(--sep);
