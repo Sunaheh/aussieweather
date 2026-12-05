@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Prepare web directory and Capacitor project
         run: |
@@ -33,7 +33,7 @@ jobs:
           npx cap init "Aussie Weather" "com.aussieweather.app" --web-dir=www
           npx cap add android
 
-      - name: Configure Android permissions and dark status bar
+      - name: Configure Android permissions
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />|' $MANIFEST
@@ -51,3 +51,4 @@ jobs:
           name: Aussie-Weather-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+          
