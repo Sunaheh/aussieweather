@@ -198,14 +198,6 @@
   <!-- TAB 2: RADAR -->
   <div id="tab-radar" class="content map-tab">
     <div class="map-stage"><iframe id="radarFrame" title="Live Weather Radar" loading="lazy" allowfullscreen></iframe></div>
-    <div class="stn-bar">
-      <div class="stn-actions">
-        <button class="stn-mini-btn" onclick="loadRadarEmbed(4, -26.5, 134.5)">All AU</button>
-        <button class="stn-mini-btn primary" onclick="loadRadarEmbed(8, state.lat, state.lon)">Near Me</button>
-        <a class="stn-mini-btn" id="radarExtLink" href="https://www.windy.com/-Weather-radar-radar" target="_blank" rel="noopener">Full Map</a>
-      </div>
-      <div class="muted-note" style="font-family:var(--mono);font-size:11.5px;display:flex;justify-content:space-between;"><span>LIVE RADAR · WINDY BOM FEED</span><span>PINCH TO ZOOM</span></div>
-    </div>
   </div>
 
   <!-- TAB 3: STATIONS -->
@@ -388,7 +380,6 @@ function switchTab(tab, btn) {
 function loadRadarEmbed(zoom, lat, lon) {
   radarLoadedKey = `${lat},${lon}`;
   document.getElementById("radarFrame").src = `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=${zoom}&overlay=radar&product=radar&level=surface&lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&detailLat=${lat.toFixed(3)}&detailLon=${lon.toFixed(3)}&marker=true&message=true`;
-  document.getElementById("radarExtLink").href = `https://www.windy.com/-Weather-radar-radar?radar,${lat.toFixed(4)},${lon.toFixed(4)},${zoom}`;
 }
 
 function loadLightning(zoom, lat, lon) {
