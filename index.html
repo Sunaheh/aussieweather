@@ -276,7 +276,29 @@
     .stn-v { font-family: var(--num); font-size: 16px; font-weight: 400; margin-top: 2px; }
 
     /* UV & Tides */
-    .uv-big { font-family: var(--num); font-size: 68px; font-weight: 300; line-height: 1; letter-spacing: -2px; }
+    .uv-split {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin: 6px 0 14px 0;
+    }
+    .uv-stat-box {
+      background: var(--surface-mid);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .uv-stat-lbl {
+      font-family: var(--display); font-size: 11.5px; font-weight: 500;
+      color: var(--sub); text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .uv-big { font-family: var(--num); font-size: 52px; font-weight: 300; line-height: 1; letter-spacing: -2px; margin: 6px 0 8px 0; }
+    .uv-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      align-self: flex-start;
+      padding: 4px 10px; border-radius: 999px;
+      font-family: var(--display); font-size: 12.5px; font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .uv-badge-dot { width: 8px; height: 8px; border-radius: 50%; }
     .uv-track {
       position: relative; height: 6px; border-radius: 999px; margin: 14px 0;
       background: linear-gradient(90deg, #81c995 0%, #fdd663 32%, #fcad70 58%, #f28b82 82%, #c58af9 100%);
@@ -392,7 +414,6 @@
 
   <!-- TAB 1: FORECAST -->
   <main id="tab-weather" class="view active">
-    <!-- Pixel Asymmetric Weather Hero (Both Sides Tappable) -->
     <section class="pixel-hero">
       <div class="hero-left" onclick="openRadarOverlay('temp')" title="Open temperature radar">
         <div class="hero-temp" id="curTemp">--°</div>
@@ -405,7 +426,7 @@
       </div>
     </section>
 
-    <!-- Hourly Forecast Card (Tap any hour pill to inspect details) -->
+    <!-- Hourly Forecast Card -->
     <section class="m3-card-flush">
       <div class="m3-header">
         <span class="m3-header-left">
@@ -418,7 +439,7 @@
       <div class="hour-inspector" id="hourInspector"></div>
     </section>
 
-    <!-- 7-Day Forecast Card (Tap any row to expand) -->
+    <!-- 7-Day Forecast Card -->
     <section class="m3-card-flush">
       <div class="m3-header">
         <span class="m3-header-left">
@@ -482,7 +503,7 @@
     </section>
   </main>
 
-  <!-- TAB 2: RADAR (CLEAN WINDY BOM ONLY — SUPPORTS RAIN / WIND / TEMP OVERLAYS) -->
+  <!-- TAB 2: RADAR -->
   <section id="tab-radar" class="view map-view">
     <div class="map-stage"><iframe id="radarFrame" title="Live Weather Radar" loading="lazy" allowfullscreen></iframe></div>
   </section>
@@ -527,11 +548,22 @@
     </div>
   </section>
 
-  <!-- TAB 5: UV & SUN -->
+  <!-- TAB 5: UV & SUN (PROMINENT CURRENT UV + PEAK UV) -->
   <section id="tab-uv" class="view">
     <div class="m3-card" style="margin-top:6px;">
-      <div class="m3-header"><span>UV index</span><span id="uvCatLabel" style="color:var(--text);">--</span></div>
-      <div class="uv-big" id="uvBigNum">--</div>
+      <div class="m3-header"><span>UV index</span><span id="uvSunStatus" style="font-size:12px;color:var(--sub);">--</span></div>
+      <div class="uv-split">
+        <div class="uv-stat-box">
+          <span class="uv-stat-lbl">Current UV</span>
+          <div class="uv-big" id="uvNowBig">--</div>
+          <div class="uv-badge"><span class="uv-badge-dot" id="uvNowDot"></span><span id="uvNowCat">--</span></div>
+        </div>
+        <div class="uv-stat-box">
+          <span class="uv-stat-lbl">Today's Peak</span>
+          <div class="uv-big" id="uvBigNum">--</div>
+          <div class="uv-badge"><span class="uv-badge-dot" id="uvPeakDot"></span><span id="uvCatLabel">--</span></div>
+        </div>
+      </div>
       <div class="uv-track"><div class="uv-dot" id="uvNeedle" style="left:0%"></div></div>
       <div style="font-size:14px;color:var(--sub);line-height:1.45;" id="uvAdviceText">Loading UV guidance...</div>
     </div>
@@ -542,7 +574,8 @@
     </div>
 
     <div class="m3-card">
-      <div class="kv-row"><span>Sun protection</span><strong id="uvWindow">--</strong></div>
+      <div class="kv-row"><span>Current UV rating</span><strong id="uvNowRow">--</strong></div>
+      <div class="kv-row"><span>Sun protection window</span><strong id="uvWindow">--</strong></div>
       <div class="kv-row"><span>Peak UV today</span><strong id="uvPeak">--</strong></div>
       <div class="kv-row"><span>Sunrise & sunset</span><strong id="sunTimes">--</strong></div>
     </div>
@@ -683,13 +716,11 @@ function switchTab(tab, btn) {
   if (tab === "lightning" && lightningLoadedKey !== `${state.lat},${state.lon}`) loadLightning(7, state.lat, state.lon);
 }
 
-/* Open Radar tab with specific Windy overlay: 'radar' (rain), 'wind', or 'temp' */
 function openRadarOverlay(overlay = "radar") {
   currentRadarOverlay = overlay;
   switchTab("radar", document.getElementById("nav-radar"));
 }
 
-/* Jump to Stations tab and inspect the nearest BOM weather station */
 function openNearestStation() {
   switchTab("stations", document.getElementById("nav-stations"));
   let best = AU_STATIONS[0], bestD = Infinity;
@@ -869,13 +900,27 @@ async function loadWeather() {
     const peakMeta = uvMeta(uvMax);
     const nowMeta = uvMeta(uvNow);
 
-    document.getElementById("statUvNow").textContent = `${uvMax} ${peakMeta.cat}`;
-    document.getElementById("statUvSub").textContent = `Now: ${uvNow} (${nowMeta.cat})`;
+    // Forecast tab bento card
+    document.getElementById("statUvNow").textContent = `${uvNow} ${nowMeta.cat}`;
+    document.getElementById("statUvSub").textContent = `Peak: ${uvMax} (${peakMeta.cat})`;
+
+    // UV tab prominent Current UV + Peak UV split cards
+    document.getElementById("uvNowBig").textContent = uvNow;
+    document.getElementById("uvNowCat").textContent = nowMeta.cat;
+    document.getElementById("uvNowCat").style.color = nowMeta.color;
+    document.getElementById("uvNowDot").style.background = nowMeta.color;
+
     document.getElementById("uvBigNum").textContent = uvMax;
-    document.getElementById("uvCatLabel").textContent = `${peakMeta.cat} peak`;
-    document.getElementById("uvNeedle").style.left = `${Math.min(100, (uvMax / 13) * 100)}%`;
-    document.getElementById("uvAdviceText").textContent = `${peakMeta.adv} Currently ${uvNow} (${nowMeta.cat}).`;
+    document.getElementById("uvCatLabel").textContent = peakMeta.cat;
+    document.getElementById("uvCatLabel").style.color = peakMeta.color;
+    document.getElementById("uvPeakDot").style.background = peakMeta.color;
+
+    document.getElementById("uvNeedle").style.left = `${Math.min(100, (uvNow / 13) * 100)}%`;
+    document.getElementById("uvSunStatus").textContent = uvNow >= 3 ? "Sun protection needed now" : "No protection needed now";
+    document.getElementById("uvAdviceText").textContent = `Right now UV is ${uvNow} (${nowMeta.cat}). ${nowMeta.adv}`;
+
     const uvS = todayBom?.uv?.start_time ? fmtTime(todayBom.uv.start_time) : null, uvE = todayBom?.uv?.end_time ? fmtTime(todayBom.uv.end_time) : null;
+    document.getElementById("uvNowRow").textContent = `${uvNow} (${nowMeta.cat})`;
     document.getElementById("uvWindow").textContent = (uvS && uvE) ? `${uvS} – ${uvE}` : "When UV ≥ 3";
     document.getElementById("uvPeak").textContent = `${uvMax} (${peakMeta.cat})`;
     document.getElementById("sunTimes").textContent = `${fmtTime(todayBom?.astronomical?.sunrise_time || om.daily.sunrise[0])} / ${fmtTime(todayBom?.astronomical?.sunset_time || om.daily.sunset[0])}`;
