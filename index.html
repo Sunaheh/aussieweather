@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,300..700&family=Outfit:wght@300;400;500&family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23000000'/%3E%3Ccircle cx='24' cy='12' r='5.5' fill='%23fbbc04'/%3E%3Cpath d='M10 24.5h14a4.8 4.8 0 0 0 .5-9.5 6.4 6.4 0 0 0-12.5-1.5A5 5 0 0 0 10 24.5Z' fill='%23e8eaed'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='9' fill='%23000000'/%3E%3Ccircle cx='24' cy='12.5' r='4.2' stroke='%23ff9800' stroke-width='2'/%3E%3Cpath d='M24 5.5v1.6M31 12.5h-1.6M28.9 7.6l-1.1 1.1M19.1 7.6l1.1 1.1' stroke='%23ff9800' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9.5 26.5h15a4.5 4.5 0 0 0 .5-8.97 6.2 6.2 0 0 0-12.05-1.35A5.2 5.2 0 0 0 9.5 26.5Z' fill='%23000000' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Aussie%20Weather%22%2C%22short_name%22%3A%22Weather%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -26,6 +26,7 @@
       --secondary-container: #283141;
       --on-secondary-container: #d3e3fd;
       --tertiary: #fbbc04;
+      --brand-orange: #ff9800;
       --text: #e3e3e6;
       --sub: #9aa0a6;
       --dim: #74777f;
@@ -50,10 +51,29 @@
       position: relative;
     }
 
+    /* Persistent Top Brand Bar across all tabs */
+    .brand-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 4px 16px;
+      background: var(--bg);
+      flex-shrink: 0; z-index: 21;
+    }
+    .brand-title-wrap {
+      display: flex; align-items: center; gap: 9px;
+    }
+    .brand-name {
+      font-family: var(--display);
+      font-size: 18px; font-weight: 500;
+      letter-spacing: -0.2px; color: #ffffff;
+    }
+    .brand-name span {
+      color: var(--sub); font-weight: 400;
+    }
+
     /* Pixel Top App Bar */
     .pixel-appbar {
       display: flex; align-items: center; gap: 8px;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 8px 14px;
+      padding: 6px 14px 8px 14px;
       background: var(--bg);
       flex-shrink: 0; z-index: 20;
     }
@@ -392,6 +412,18 @@
 </head>
 <body>
 <div class="app">
+  <!-- Persistent Aussie Weather Brand Bar (Visible on Every Tab) -->
+  <div class="brand-header">
+    <div class="brand-title-wrap">
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="24" cy="12.5" r="4.2" stroke="#ff9800" stroke-width="1.8"/>
+        <path d="M24 5.5v1.6M31 12.5h-1.6M28.9 7.6l-1.1 1.1M19.1 7.6l1.1 1.1" stroke="#ff9800" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M9.5 26.5h15a4.5 4.5 0 0 0 .5-8.97 6.2 6.2 0 0 0-12.05-1.35A5.2 5.2 0 0 0 9.5 26.5Z" fill="#000000" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-name">Aussie <span>Weather</span></div>
+    </div>
+  </div>
+
   <!-- Pixel Search Pill App Bar -->
   <header class="pixel-appbar">
     <button class="search-pill" onclick="openSearch()">
