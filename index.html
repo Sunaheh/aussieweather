@@ -11,8 +11,65 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,300..700&family=Outfit:wght@300;400;500&family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='9' fill='%23000000'/%3E%3Ccircle cx='24' cy='12.5' r='4.2' stroke='%23ff9800' stroke-width='2'/%3E%3Cpath d='M24 5.5v1.6M31 12.5h-1.6M28.9 7.6l-1.1 1.1M19.1 7.6l1.1 1.1' stroke='%23ff9800' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9.5 26.5h15a4.5 4.5 0 0 0 .5-8.97 6.2 6.2 0 0 0-12.05-1.35A5.2 5.2 0 0 0 9.5 26.5Z' fill='%23000000' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Aussie%20Weather%22%2C%22short_name%22%3A%22Weather%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D" />
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='9' fill='%23000000'/%3E%3Ccircle cx='24' cy='12.5' r='4.2' stroke='%23ff9800' stroke-width='2'/%3E%3Cpath d='M24 5.5v1.6M31 12.5h-1.6M28.9 7.6l-1.1 1.1M19.1 7.6l1.1 1.1' stroke='%23ff9800' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9.5 26.5h15a4.5 4.5 0 0 0 .5-8.97 6.2 6.2 0 0 0-12.05-1.35A5.2 5.2 0 0 0 9.5 26.5Z' fill='%23000000' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="appleIcon" rel="apple-touch-icon" />
+  <link id="appManifest" rel="manifest" />
+  <script>
+    (function buildPwaIcons() {
+      const size = 512;
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, size, size);
+
+      // Scale 36x36 vector coordinates into safe maskable zone (centered 72% of 512px)
+      const scale = (size * 0.72) / 36;
+      const offset = (size - 36 * scale) / 2;
+      ctx.save();
+      ctx.translate(offset, offset);
+      ctx.scale(scale, scale);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 1.9;
+
+      // Orange sun outline + rays
+      ctx.strokeStyle = "#ff9800";
+      ctx.beginPath();
+      ctx.arc(24, 12.5, 4.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(24, 5.5); ctx.lineTo(24, 7.1);
+      ctx.moveTo(31, 12.5); ctx.lineTo(29.4, 12.5);
+      ctx.moveTo(28.9, 7.6); ctx.lineTo(27.8, 8.7);
+      ctx.moveTo(19.1, 7.6); ctx.lineTo(20.2, 8.7);
+      ctx.stroke();
+
+      // Black-filled white-outlined cloud in foreground
+      const cloud = new Path2D("M9.5 26.5h15a4.5 4.5 0 0 0 .5-8.97 6.2 6.2 0 0 0-12.05-1.35A5.2 5.2 0 0 0 9.5 26.5Z");
+      ctx.fillStyle = "#000000";
+      ctx.fill(cloud);
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke(cloud);
+      ctx.restore();
+
+      const pngUrl = c.toDataURL("image/png");
+      document.getElementById("appleIcon").href = pngUrl;
+      const manifest = {
+        name: "Aussie Weather",
+        short_name: "Aussie Weather",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#000000",
+        theme_color: "#000000",
+        icons: [
+          { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "maskable" }
+        ]
+      };
+      document.getElementById("appManifest").href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+    })();
+  </script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
