@@ -23,7 +23,6 @@
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, size, size);
 
-      // Scale 36x36 vector coordinates into safe maskable zone (centered 72% of 512px)
       const scale = (size * 0.72) / 36;
       const offset = (size - 36 * scale) / 2;
       ctx.save();
@@ -33,7 +32,6 @@
       ctx.lineJoin = "round";
       ctx.lineWidth = 1.9;
 
-      // Orange sun outline + rays
       ctx.strokeStyle = "#ff9800";
       ctx.beginPath();
       ctx.arc(24, 12.5, 4.2, 0, Math.PI * 2);
@@ -45,7 +43,6 @@
       ctx.moveTo(19.1, 7.6); ctx.lineTo(20.2, 8.7);
       ctx.stroke();
 
-      // Black-filled white-outlined cloud in foreground
       const cloud = new Path2D("M9.5 26.5h15a4.5 4.5 0 0 0 .5-8.97 6.2 6.2 0 0 0-12.05-1.35A5.2 5.2 0 0 0 9.5 26.5Z");
       ctx.fillStyle = "#000000";
       ctx.fill(cloud);
@@ -221,6 +218,7 @@
       border-radius: 24px;
       padding: 16px 0 8px 0;
       margin-bottom: 12px;
+      overflow: hidden;
     }
     .m3-header {
       display: flex; align-items: center; justify-content: space-between;
@@ -241,7 +239,7 @@
     /* Hourly Forecast Strip */
     .hourly-row {
       display: flex; gap: 4px; overflow-x: auto;
-      padding: 0 12px 6px 12px; scrollbar-width: none;
+      padding: 4px 12px 6px 12px; scrollbar-width: none;
     }
     .hourly-row::-webkit-scrollbar { display: none; }
     .h-chip {
@@ -252,7 +250,7 @@
     }
     .h-chip:active { transform: scale(0.96); }
     .h-chip.now { background: var(--secondary-container); }
-    .h-chip.selected { background: var(--surface-high); outline: 1.5px solid var(--primary); }
+    .h-chip.selected { background: var(--surface-high); box-shadow: inset 0 0 0 1.5px var(--primary); }
     .h-time { font-size: 12.5px; font-weight: 500; color: var(--sub); }
     .h-chip.now .h-time { color: var(--on-secondary-container); font-weight: 600; }
     .h-rain { font-size: 11px; font-weight: 500; color: var(--primary); min-height: 14px; }
@@ -270,13 +268,25 @@
     .hour-inspector strong { color: var(--text); font-family: var(--display); font-weight: 500; }
 
     /* 7-Day Forecast Rows */
-    .d-row {
-      display: grid; grid-template-columns: 60px 28px 34px 1fr 34px;
-      align-items: center; gap: 10px;
-      padding: 11px 16px;
-      cursor: pointer; font-size: 15px;
+    #dailyList {
+      padding: 2px 8px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .d-row:active { background: rgba(255, 255, 255, 0.04); }
+    .d-row {
+      display: grid; grid-template-columns: 58px 28px 34px 1fr 34px;
+      align-items: center; gap: 10px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      cursor: pointer; font-size: 15px;
+      transition: background 0.15s ease;
+    }
+    .d-row:active { background: rgba(255, 255, 255, 0.05); }
+    .d-row.open {
+      background: var(--surface-mid);
+      box-shadow: inset 0 0 0 1.5px var(--primary);
+    }
     .d-name { font-family: var(--display); font-weight: 500; color: var(--text); }
     .d-lo { font-family: var(--num); font-size: 14.5px; color: var(--sub); text-align: right; font-weight: 300; }
     .d-hi { font-family: var(--num); font-size: 15px; color: var(--text); text-align: right; font-weight: 400; }
@@ -292,9 +302,34 @@
     .d-detail {
       display: none; grid-column: 1 / -1;
       font-size: 13.5px; color: var(--sub);
-      padding-top: 6px; line-height: 1.45;
+      padding-top: 8px; margin-top: 4px;
+      border-top: 1px solid var(--outline);
+      line-height: 1.45;
     }
     .d-row.open .d-detail { display: block; }
+    .d-detail-text {
+      color: var(--text);
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .d-detail-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .d-chip {
+      font-family: var(--display);
+      font-size: 12px;
+      color: var(--sub);
+      background: var(--surface-high);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .d-chip strong {
+      color: var(--text);
+      font-weight: 500;
+    }
 
     /* Interactive 2x2 Condition Bento Cards */
     .bento-grid {
@@ -513,7 +548,7 @@
     <button class="search-pill" onclick="openSearch()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <div class="pill-text">
-        <span class="pill-loc" id="topLocName">Laverton RAAF, VIC</span>
+        <span class="pill-loc" id="topLocName">Werribee, VIC</span>
         <span class="pill-sync" id="syncTime">Updating...</span>
       </div>
     </button>
@@ -805,7 +840,7 @@
 </div>
 
 <script>
-const STORE_KEY = "au_weather_state_v3";
+const STORE_KEY = "au_weather_state_v4";
 const COASTAL_SPOTS = [
   {name:"Port Phillip",lat:-37.872,lon:144.832},{name:"Sydney",lat:-33.856,lon:151.215},
   {name:"Gold Coast",lat:-27.975,lon:153.431},{name:"Moreton Bay",lat:-27.383,lon:153.172},
@@ -840,8 +875,14 @@ let state = null;
 try { state = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch {}
 if (!state) {
   let old = null;
-  try { old = JSON.parse(localStorage.getItem("au_weather_state_v2") || localStorage.getItem("au_weather_state") || "null"); } catch {}
-  state = { lat:-37.8565, lon:144.7566, name:"Laverton RAAF, VIC", tideSpot:null, stormglassKey:old?.stormglassKey || "" };
+  try { old = JSON.parse(localStorage.getItem("au_weather_state_v3") || localStorage.getItem("au_weather_state_v2") || "null"); } catch {}
+  state = {
+    lat: old?.lat ?? -37.899,
+    lon: old?.lon ?? 144.664,
+    name: old?.name ?? "Werribee, VIC",
+    tideSpot: old?.tideSpot ?? null,
+    stormglassKey: old?.stormglassKey ?? ""
+  };
 }
 
 let stnMap = null, stnMarkers = [], activeStnPin = null, selectedStation = null, searchTimer = null, lightningLoadedKey = "", radarLoadedKey = "", currentRadarOverlay = "radar", hourlyCache = [];
@@ -932,11 +973,21 @@ function debouncedSearch(q) {
   searchTimer = setTimeout(async () => {
     box.innerHTML = "<div style='color:var(--sub);font-size:14px;'>Searching...</div>";
     try {
-      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&countryCode=AU`);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const j = await r.json();
-      if (!j.results?.length) { box.innerHTML = "<div style='color:var(--sub);font-size:14px;'>No Australian places found.</div>"; return; }
-      box.innerHTML = j.results.map(p => {
+      const r = await fetch(`https://api.weather.bom.gov.au/v1/locations?search=${encodeURIComponent(q)}`);
+      if (r.ok) {
+        const j = await r.json();
+        if (j.data?.length) {
+          box.innerHTML = j.data.slice(0, 8).map(p => {
+            const obj = { lat: p.latitude, lon: p.longitude, name: `${p.name}, ${p.state}` };
+            return `<div class="res-item" onclick='selectPlace(${JSON.stringify(obj).replace(/'/g, "&#39;")})'><strong>${p.name}</strong> <span style="color:var(--sub)">${p.state}${p.postcode ? " " + p.postcode : ""}</span></div>`;
+          }).join("");
+          return;
+        }
+      }
+      const r2 = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&countryCode=AU`);
+      const j2 = await r2.json();
+      if (!j2.results?.length) { box.innerHTML = "<div style='color:var(--sub);font-size:14px;'>No Australian places found.</div>"; return; }
+      box.innerHTML = j2.results.map(p => {
         const obj = { lat:p.latitude, lon:p.longitude, name:p.name + (p.admin1 ? ", " + abbrState(p.admin1) : "") };
         return `<div class="res-item" onclick='selectPlace(${JSON.stringify(obj).replace(/'/g, "&#39;")})'><strong>${p.name}</strong> <span style="color:var(--sub)">${p.admin1 || ""}</span></div>`;
       }).join("");
@@ -993,30 +1044,29 @@ function selectHourChip(idx, el) {
   box.classList.add("open");
 }
 
+function toggleDayRow(el) {
+  const wasOpen = el.classList.contains("open");
+  document.querySelectorAll("#dailyList .d-row.open").forEach(row => row.classList.remove("open"));
+  if (!wasOpen) el.classList.add("open");
+}
+
 function renderMoonSvg(phase, size = 40) {
-  // phase in [0, 1): 0 = New Moon, 0.25 = First Quarter, 0.5 = Full Moon, 0.75 = Last Quarter
-  // Southern Hemisphere orientation: waxing illuminates from left (West), waning shrinks toward right (East)
   const r = 16, cx = 20, cy = 20;
   let d = "";
   if (phase < 0.02 || phase > 0.98) {
-    // New Moon: dark disc with subtle outline
     return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#1b1b1f" stroke="#74777f" stroke-width="1.5"/></svg>`;
   }
   if (phase > 0.48 && phase < 0.52) {
-    // Full Moon: glowing disc with subtle crater shading
     return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#e8eaed"/><circle cx="15" cy="14" r="2.6" fill="#bdc1c6" fill-opacity="0.45"/><circle cx="24" cy="22" r="3.4" fill="#bdc1c6" fill-opacity="0.35"/><circle cx="23" cy="13" r="1.6" fill="#bdc1c6" fill-opacity="0.4"/></svg>`;
   }
   const waxing = phase < 0.5;
-  // Terminator horizontal radius rx varies from r (at 0 & 0.5) to 0 (at 0.25 & 0.75)
-  const k = Math.cos(phase * 2 * Math.PI); // +1 at new, 0 at quarters, -1 at full
+  const k = Math.cos(phase * 2 * Math.PI);
   const rx = Math.abs(k) * r;
   if (waxing) {
-    // Left half lit (counter-clockwise outer arc from top to bottom)
-    const sweepInner = k > 0 ? 0 : 1; // crescent (curves left) vs gibbous (curves right)
+    const sweepInner = k > 0 ? 0 : 1;
     d = `M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z`;
   } else {
-    // Right half lit (clockwise outer arc from top to bottom)
-    const sweepInner = k < 0 ? 0 : 1; // gibbous (curves left) vs crescent (curves right)
+    const sweepInner = k < 0 ? 0 : 1;
     d = `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z`;
   }
   return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
@@ -1026,12 +1076,11 @@ function renderMoonSvg(phase, size = 40) {
 }
 
 function updateMoonCard(now) {
-  // Accurate synodic lunar cycle calculation (reference New Moon: 2000-01-06 18:14 UTC)
   const SYNODIC = 29.530588853;
   const REF_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
   const daysSince = (now.getTime() - REF_MS) / 86400000;
   const cyclePos = ((daysSince % SYNODIC) + SYNODIC) % SYNODIC;
-  const phase = cyclePos / SYNODIC; // 0..1
+  const phase = cyclePos / SYNODIC;
   const illum = Math.round(((1 - Math.cos(phase * 2 * Math.PI)) / 2) * 100);
 
   let name = "New Moon";
@@ -1044,7 +1093,6 @@ function updateMoonCard(now) {
   else if (phase < 0.78) name = "Last Quarter";
   else name = "Waning Crescent";
 
-  // 4 primary phase milestones for "Next phase" + exact local date/time
   const milestones = [
     { frac: 0.25, label: "First Quarter" },
     { frac: 0.50, label: "Full Moon" },
@@ -1064,76 +1112,121 @@ function updateMoonCard(now) {
 }
 
 async function fetchBomEndpoint(gh, path) {
-  let r = await fetch(`https://api.weather.bom.gov.au/v1/locations/${gh}/${path}`);
-  if (!r.ok && gh.length > 6) r = await fetch(`https://api.weather.bom.gov.au/v1/locations/${gh.slice(0,6)}/${path}`);
+  let r = await fetch(`https://api.weather.bom.gov.au/v1/locations/${gh}/${path}`, { cache: "no-store" });
+  if (!r.ok && gh.length > 6) r = await fetch(`https://api.weather.bom.gov.au/v1/locations/${gh.slice(0,6)}/${path}`, { cache: "no-store" });
   if (!r.ok) throw new Error("BOM " + r.status);
   return r.json();
 }
 
 async function fetchBomAtCoords(lat, lon) {
-  const locRes = await fetch(`https://api.weather.bom.gov.au/v1/locations?search=${lat},${lon}`);
+  const locRes = await fetch(`https://api.weather.bom.gov.au/v1/locations?search=${lat},${lon}`, { cache: "no-store" });
   if (!locRes.ok) throw new Error("loc");
   const first = (await locRes.json()).data?.[0];
   if (!first) throw new Error("none");
   const gh = first.geohash || first.id.split("-").pop();
-  const [o, d] = await Promise.allSettled([fetchBomEndpoint(gh,"observations"), fetchBomEndpoint(gh,"forecasts/daily")]);
-  return { place:first, obs:o.status==="fulfilled"?o.value.data:null, daily:d.status==="fulfilled"?d.value.data:null };
+  const [o, d, h3] = await Promise.allSettled([
+    fetchBomEndpoint(gh, "observations"),
+    fetchBomEndpoint(gh, "forecasts/daily"),
+    fetchBomEndpoint(gh, "forecasts/3-hourly")
+  ]);
+  return {
+    place: first,
+    obs: o.status === "fulfilled" ? o.value.data : null,
+    daily: d.status === "fulfilled" ? d.value.data : null,
+    threeHourly: h3.status === "fulfilled" ? h3.value.data : null
+  };
+}
+
+function fmtBomRainRange(rain) {
+  if (!rain) return null;
+  const min = rain.amount?.min, max = rain.amount?.max, units = rain.amount?.units || "mm";
+  if (min != null && max != null) {
+    return min === max ? `${min} ${units}` : `${min}–${max} ${units}`;
+  }
+  if (max != null && max > 0) return `up to ${max} ${units}`;
+  return null;
 }
 
 async function loadWeather() {
   const btn = document.getElementById("refreshBtn");
   if (btn) btn.classList.add("spinning");
   document.getElementById("topLocName").textContent = state.name;
-  document.getElementById("syncTime").textContent = "Updating...";
+  document.getElementById("syncTime").textContent = "Updating BOM...";
   document.getElementById("hourInspector").classList.remove("open");
+
   try {
-    const omUrl = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,uv_index_clear_sky&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,uv_index,uv_index_clear_sky,weather_code&daily=temperature_2m_max,temperature_2m_min,uv_index_max,uv_index_clear_sky_max,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset&timezone=auto&forecast_days=7`;
-    const omPromise = fetch(omUrl, { cache: "no-store" }).then(r => {
-      if (!r.ok) throw new Error("Forecast HTTP " + r.status);
-      return r.json();
-    });
-    let bomObs = null, bomDaily = null, bomUsed = false;
-    try {
-      const b = await fetchBomAtCoords(state.lat, state.lon);
-      bomObs = b.obs; bomDaily = b.daily;
-      if (bomObs || bomDaily) bomUsed = true;
-    } catch {}
-    const om = await omPromise;
+    // Primary: official Bureau of Meteorology API (observations + daily + 3-hourly)
+    // Secondary: BOM ACCESS-G model via Open-Meteo (/v1/bom) for hourly curve & fallback
+    const bomModelUrl = `https://api.open-meteo.com/v1/bom?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,precipitation_sum,weather_code&timezone=auto&forecast_days=7`;
+    const stdFallbackUrl = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,uv_index_clear_sky&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,uv_index,uv_index_clear_sky,weather_code&daily=temperature_2m_max,temperature_2m_min,uv_index_max,uv_index_clear_sky_max,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset&timezone=auto&forecast_days=7`;
+
+    const [bomRes, modelRes, stdRes] = await Promise.allSettled([
+      fetchBomAtCoords(state.lat, state.lon),
+      fetch(bomModelUrl, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+      fetch(stdFallbackUrl, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    ]);
+
+    const bom = bomRes.status === "fulfilled" ? bomRes.value : null;
+    const bomObs = bom?.obs || null;
+    const bomDaily = bom?.daily || null;
+    const bom3h = bom?.threeHourly || null;
+    const bomUsed = Boolean(bomObs || bomDaily);
+
+    const bomModel = modelRes.status === "fulfilled" ? modelRes.value : null;
+    const stdOm = stdRes.status === "fulfilled" ? stdRes.value : null;
+    const om = bomModel || stdOm;
+    if (!bomUsed && !om) throw new Error("All weather sources unavailable");
 
     const nowTime = new Date().toLocaleTimeString("en-AU", { hour:"numeric", minute:"2-digit", hour12:true });
-    document.getElementById("syncTime").textContent = `${bomUsed ? (bomObs?.station?.name || "BOM") : "Open-Meteo"} · ${nowTime}`;
-    document.getElementById("dataSourcePill").textContent = bomUsed ? "BOM Station ›" : "Open-Meteo ›";
+    const stnName = bomObs?.station?.name || bom?.place?.name || "BOM";
+    document.getElementById("syncTime").textContent = `${bomUsed ? "BOM · " + stnName : "BOM ACCESS-G"} · ${nowTime}`;
+    document.getElementById("dataSourcePill").textContent = bomUsed ? `BOM · ${stnName} ›` : "BOM ACCESS-G ›";
 
-    const curTemp = bomObs?.temp ?? om.current.temperature_2m;
-    const curFeels = bomObs?.temp_feels_like ?? om.current.apparent_temperature;
+    const curTemp = bomObs?.temp ?? om?.current?.temperature_2m;
+    const curFeels = bomObs?.temp_feels_like ?? om?.current?.apparent_temperature;
     const todayBom = bomDaily?.[0];
-    const [omCond, omType] = wmoToInfo(om.current.weather_code);
+    const [omCond, omType] = wmoToInfo(om?.current?.weather_code ?? 0);
     const activeType = todayBom?.icon_descriptor ? bomIconToType(todayBom.icon_descriptor) : omType;
 
-    const hi = todayBom?.temp_max ?? Math.round(om.daily.temperature_2m_max[0]) ?? "--";
-    const lo = todayBom?.temp_min ?? Math.round(om.daily.temperature_2m_min[0]) ?? "--";
+    const hi = todayBom?.temp_max ?? (om?.daily?.temperature_2m_max?.[0] != null ? Math.round(om.daily.temperature_2m_max[0]) : "--");
+    const lo = todayBom?.temp_min ?? (om?.daily?.temperature_2m_min?.[0] != null ? Math.round(om.daily.temperature_2m_min[0]) : "--");
     document.getElementById("curTemp").textContent = curTemp != null ? `${Math.round(Number(curTemp))}°` : "--°";
     document.getElementById("heroHiLo").textContent = `High ${hi}° · Low ${lo}°`;
     document.getElementById("curIcon").innerHTML = pixelGlyph(activeType, 58);
     document.getElementById("curCond").textContent = todayBom?.short_text || omCond;
     document.getElementById("curFeels").textContent = curFeels != null ? `${Math.round(Number(curFeels))}°` : "--°";
 
-    document.getElementById("statRain").textContent = `${todayBom?.rain?.chance ?? om.daily.precipitation_probability_max[0] ?? 0}%`;
-    document.getElementById("statRainSub").textContent = bomObs?.rain_since_9am != null ? `Since 9am: ${bomObs.rain_since_9am} mm` : `Est: ${om.daily.precipitation_sum[0]} mm`;
-    document.getElementById("statWind").textContent = `${bomObs?.wind?.speed_kilometre ?? Math.round(om.current.wind_speed_10m)} km/h`;
-    document.getElementById("statWindSub").textContent = `${bomObs?.wind?.direction || ""} · Humidity ${bomObs?.humidity ?? om.current.relative_humidity_2m ?? "--"}%`.replace(/^ · /, "");
+    // Rain tile — official BOM chance & range/9am telemetry
+    const rainChance = todayBom?.rain?.chance ?? om?.daily?.precipitation_probability_max?.[0] ?? 0;
+    const bomRainRange = fmtBomRainRange(todayBom?.rain);
+    document.getElementById("statRain").textContent = `${rainChance}%`;
+    if (bomObs?.rain_since_9am != null) {
+      document.getElementById("statRainSub").textContent = bomRainRange
+        ? `9am: ${bomObs.rain_since_9am} mm · Fcst ${bomRainRange}`
+        : `Since 9am: ${bomObs.rain_since_9am} mm`;
+    } else {
+      document.getElementById("statRainSub").textContent = bomRainRange
+        ? `Forecast: ${bomRainRange}`
+        : `Est: ${om?.daily?.precipitation_sum?.[0] ?? 0} mm`;
+    }
 
-    const omPeakClear = Math.round(om.daily.uv_index_clear_sky_max?.[0] ?? om.daily.uv_index_max?.[0] ?? 0);
-    const uvMax = todayBom?.uv?.max_index ?? omPeakClear;
-    const uvNow = Math.round((om.current.uv_index ?? 0) * 10) / 10;
+    // Wind tile — official BOM observation wind & humidity
+    const windSpd = bomObs?.wind?.speed_kilometre ?? Math.round(om?.current?.wind_speed_10m ?? 0);
+    const windDir = bomObs?.wind?.direction || "";
+    const humVal = bomObs?.humidity ?? om?.current?.relative_humidity_2m ?? "--";
+    document.getElementById("statWind").textContent = `${windSpd} km/h`;
+    document.getElementById("statWindSub").textContent = `${windDir} · Humidity ${humVal}%`.replace(/^ · /, "");
+
+    // UV telemetry — official BOM daily UV max & protection window
+    const fallbackPeak = Math.round(stdOm?.daily?.uv_index_clear_sky_max?.[0] ?? om?.daily?.uv_index_max?.[0] ?? 0);
+    const uvMax = todayBom?.uv?.max_index ?? fallbackPeak;
+    const uvNow = Math.round((stdOm?.current?.uv_index ?? 0) * 10) / 10;
     const peakMeta = uvMeta(uvMax);
     const nowMeta = uvMeta(uvNow);
 
-    // Forecast tab bento card
     document.getElementById("statUvNow").textContent = `${uvNow} ${nowMeta.cat}`;
-    document.getElementById("statUvSub").textContent = `Peak: ${uvMax} (${peakMeta.cat})`;
+    document.getElementById("statUvSub").textContent = `BOM Peak: ${uvMax} (${peakMeta.cat})`;
 
-    // UV tab prominent Current UV + Peak UV split cards
     document.getElementById("uvNowBig").textContent = uvNow;
     document.getElementById("uvNowCat").textContent = nowMeta.cat;
     document.getElementById("uvNowCat").style.color = nowMeta.color;
@@ -1148,57 +1241,138 @@ async function loadWeather() {
     document.getElementById("uvSunStatus").textContent = uvNow >= 3 ? "Sun protection needed now" : "No protection needed now";
     document.getElementById("uvAdviceText").textContent = `Right now UV is ${uvNow} (${nowMeta.cat}). ${nowMeta.adv}`;
 
-    const uvS = todayBom?.uv?.start_time ? fmtTime(todayBom.uv.start_time) : null, uvE = todayBom?.uv?.end_time ? fmtTime(todayBom.uv.end_time) : null;
+    const uvS = todayBom?.uv?.start_time ? fmtTime(todayBom.uv.start_time) : null;
+    const uvE = todayBom?.uv?.end_time ? fmtTime(todayBom.uv.end_time) : null;
     document.getElementById("uvNowRow").textContent = `${uvNow} (${nowMeta.cat})`;
     document.getElementById("uvWindow").textContent = (uvS && uvE) ? `${uvS} – ${uvE}` : "When UV ≥ 3";
     document.getElementById("uvPeak").textContent = `${uvMax} (${peakMeta.cat})`;
-    const sunriseIso = todayBom?.astronomical?.sunrise_time || om.daily.sunrise[0];
-    const sunsetIso = todayBom?.astronomical?.sunset_time || om.daily.sunset[0];
+
+    // Sunrise & Sunset — official BOM astronomical times
+    const sunriseIso = todayBom?.astronomical?.sunrise_time || stdOm?.daily?.sunrise?.[0];
+    const sunsetIso = todayBom?.astronomical?.sunset_time || stdOm?.daily?.sunset?.[0];
     document.getElementById("sunTimes").textContent = `${fmtTime(sunriseIso)} / ${fmtTime(sunsetIso)}`;
     document.getElementById("bentoSunrise").textContent = fmtTime(sunriseIso);
     document.getElementById("bentoSunset").textContent = fmtTime(sunsetIso);
     updateMoonCard(new Date());
 
+    // Hourly Forecast strip — prefer official BOM 3-hourly if available, else BOM ACCESS-G hourly
     const nowMs = Date.now();
-    let sIdx = om.hourly.time.findIndex(t => new Date(t).getTime() >= nowMs - 3600000);
-    if (sIdx < 0) sIdx = 0;
     hourlyCache = [];
     let hHtml = "";
-    for (let i = sIdx; i < Math.min(sIdx + 24, om.hourly.time.length); i++) {
-      const [desc, tp] = wmoToInfo(om.hourly.weather_code[i]);
-      const pr = om.hourly.precipitation_probability[i] ?? 0;
-      const tmp = Math.round(om.hourly.temperature_2m[i]);
-      const fls = Math.round(om.hourly.apparent_temperature?.[i] ?? tmp);
-      const wnd = Math.round(om.hourly.wind_speed_10m?.[i] ?? 0);
-      const isNow = i === sIdx;
-      const lbl = isNow ? "Now" : fmtHour(om.hourly.time[i]);
-      const cIdx = hourlyCache.length;
-      hourlyCache.push({ label: lbl, desc, temp: tmp, feels: fls, rain: pr, wind: wnd });
-      hHtml += `<div class="h-chip ${isNow ? "now" : ""}" onclick="selectHourChip(${cIdx}, this)"><div class="h-time">${lbl}</div><div>${pixelGlyph(tp, 28)}</div><div class="h-rain">${pr >= 15 ? pr + "%" : ""}</div><div class="h-temp">${tmp}°</div></div>`;
+
+    if (Array.isArray(bom3h) && bom3h.length >= 4) {
+      const upcoming = bom3h.filter(slot => new Date(slot.time).getTime() >= nowMs - 3 * 3600000).slice(0, 16);
+      upcoming.forEach((slot, idx) => {
+        const tp = bomIconToType(slot.icon_descriptor);
+        const desc = (slot.icon_descriptor || "Forecast").replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase());
+        const pr = slot.rain?.chance ?? 0;
+        const tmp = Math.round(slot.temp ?? 0);
+        const fls = Math.round(slot.temp_feels_like ?? tmp);
+        const wnd = Math.round(slot.wind?.speed_kilometre ?? 0);
+        const isNow = idx === 0;
+        const lbl = isNow ? "Now" : fmtHour(slot.time);
+        const cIdx = hourlyCache.length;
+        hourlyCache.push({ label: lbl, desc, temp: tmp, feels: fls, rain: pr, wind: wnd });
+        hHtml += `<div class="h-chip ${isNow ? "now" : ""}" onclick="selectHourChip(${cIdx}, this)"><div class="h-time">${lbl}</div><div>${pixelGlyph(tp, 28)}</div><div class="h-rain">${pr >= 15 ? pr + "%" : ""}</div><div class="h-temp">${tmp}°</div></div>`;
+      });
+    } else if (om?.hourly?.time) {
+      let sIdx = om.hourly.time.findIndex(t => new Date(t).getTime() >= nowMs - 3600000);
+      if (sIdx < 0) sIdx = 0;
+      for (let i = sIdx; i < Math.min(sIdx + 24, om.hourly.time.length); i++) {
+        const [desc, tp] = wmoToInfo(om.hourly.weather_code[i]);
+        const pr = om.hourly.precipitation_probability?.[i] ?? 0;
+        const tmp = Math.round(om.hourly.temperature_2m[i]);
+        const fls = Math.round(om.hourly.apparent_temperature?.[i] ?? tmp);
+        const wnd = Math.round(om.hourly.wind_speed_10m?.[i] ?? 0);
+        const isNow = i === sIdx;
+        const lbl = isNow ? "Now" : fmtHour(om.hourly.time[i]);
+        const cIdx = hourlyCache.length;
+        hourlyCache.push({ label: lbl, desc, temp: tmp, feels: fls, rain: pr, wind: wnd });
+        hHtml += `<div class="h-chip ${isNow ? "now" : ""}" onclick="selectHourChip(${cIdx}, this)"><div class="h-time">${lbl}</div><div>${pixelGlyph(tp, 28)}</div><div class="h-rain">${pr >= 15 ? pr + "%" : ""}</div><div class="h-temp">${tmp}°</div></div>`;
+      }
     }
     document.getElementById("hourlyStrip").innerHTML = hHtml;
 
-    const todayStr = om.daily.time[0];
-    let uvHtml = "";
-    for (let i = 0; i < om.hourly.time.length; i++) {
-      if (!om.hourly.time[i].startsWith(todayStr)) continue;
-      const hr = new Date(om.hourly.time[i]).getHours();
-      if (hr < 6 || hr > 20) continue;
-      const val = om.hourly.uv_index_clear_sky?.[i] ?? om.hourly.uv_index[i] ?? 0;
-      uvHtml += `<div class="uv-col"><div class="uv-bar" style="height:${Math.max(4,Math.min(100,(val/14)*100))}%;background:${uvMeta(val).color};"></div><div class="uv-lbl">${hr>12?(hr-12)+'p':hr===12?'12p':hr+'a'}</div></div>`;
+    // Hourly UV bars
+    const uvSource = stdOm || om;
+    if (uvSource?.hourly?.time && uvSource?.daily?.time) {
+      const todayStr = uvSource.daily.time[0];
+      let uvHtml = "";
+      for (let i = 0; i < uvSource.hourly.time.length; i++) {
+        if (!uvSource.hourly.time[i].startsWith(todayStr)) continue;
+        const hr = new Date(uvSource.hourly.time[i]).getHours();
+        if (hr < 6 || hr > 20) continue;
+        const val = uvSource.hourly.uv_index_clear_sky?.[i] ?? uvSource.hourly.uv_index?.[i] ?? 0;
+        uvHtml += `<div class="uv-col"><div class="uv-bar" style="height:${Math.max(4,Math.min(100,(val/14)*100))}%;background:${uvMeta(val).color};"></div><div class="uv-lbl">${hr>12?(hr-12)+'p':hr===12?'12p':hr+'a'}</div></div>`;
+      }
+      document.getElementById("uvBars").innerHTML = uvHtml;
     }
-    document.getElementById("uvBars").innerHTML = uvHtml;
 
-    const days = bomDaily?.length ? bomDaily.slice(0, 7).map((d, i) => ({
-      label: i===0 ? "Today" : new Date(d.date).toLocaleDateString("en-AU",{weekday:"short"}), type:bomIconToType(d.icon_descriptor),
-      short:d.short_text||"", ext:d.extended_text||"", hi:d.temp_max??Math.round(om.daily.temperature_2m_max[i]??25),
-      lo:d.temp_min??Math.round(om.daily.temperature_2m_min[i]??15), rain:d.rain?.chance
-    })) : om.daily.time.map((t, i) => {
+    // 7-Day Forecast — official BOM daily forecast with full details when tapped
+    const days = bomDaily?.length ? bomDaily.slice(0, 7).map((d, i) => {
+      const uvDay = d.uv?.max_index;
+      const uvWin = (d.uv?.start_time && d.uv?.end_time) ? `${fmtTime(d.uv.start_time)}–${fmtTime(d.uv.end_time)}` : null;
+      const rainAmt = fmtBomRainRange(d.rain);
+      const sr = d.astronomical?.sunrise_time ? fmtTime(d.astronomical.sunrise_time) : null;
+      const ss = d.astronomical?.sunset_time ? fmtTime(d.astronomical.sunset_time) : null;
+      return {
+        label: i === 0 ? "Today" : new Date(d.date).toLocaleDateString("en-AU", { weekday: "short" }),
+        type: bomIconToType(d.icon_descriptor),
+        short: d.short_text || "",
+        ext: d.extended_text || d.short_text || "",
+        hi: d.temp_max ?? Math.round(om?.daily?.temperature_2m_max?.[i] ?? 25),
+        lo: d.temp_min ?? Math.round(om?.daily?.temperature_2m_min?.[i] ?? 15),
+        rainChance: d.rain?.chance,
+        rainAmt,
+        uvDay,
+        uvWin,
+        sunPair: (sr && ss) ? `${sr} / ${ss}` : null
+      };
+    }) : (om?.daily?.time || []).map((t, i) => {
       const [desc, tp] = wmoToInfo(om.daily.weather_code[i]);
-      return { label:i===0?"Today":new Date(t).toLocaleDateString("en-AU",{weekday:"short"}), type:tp, short:desc, ext:`Rain chance ${om.daily.precipitation_probability_max[i]}%.`, hi:Math.round(om.daily.temperature_2m_max[i]), lo:Math.round(om.daily.temperature_2m_min[i]), rain:om.daily.precipitation_probability_max[i] };
+      const rainChance = om.daily.precipitation_probability_max?.[i] ?? 0;
+      const sumMm = om.daily.precipitation_sum?.[i];
+      const uvDay = Math.round(stdOm?.daily?.uv_index_clear_sky_max?.[i] ?? om.daily.uv_index_max?.[i] ?? 0);
+      return {
+        label: i === 0 ? "Today" : new Date(t).toLocaleDateString("en-AU", { weekday: "short" }),
+        type: tp,
+        short: desc,
+        ext: `${desc}. ${rainChance > 0 ? `Chance of rain ${rainChance}%${sumMm > 0 ? ` (${sumMm} mm expected)` : ""}.` : "Dry conditions expected."}`,
+        hi: Math.round(om.daily.temperature_2m_max[i]),
+        lo: Math.round(om.daily.temperature_2m_min[i]),
+        rainChance,
+        rainAmt: sumMm > 0 ? `${sumMm} mm` : null,
+        uvDay: uvDay > 0 ? uvDay : null,
+        uvWin: null,
+        sunPair: null
+      };
     });
+
     const wMin = Math.min(...days.map(d => d.lo)), wMax = Math.max(...days.map(d => d.hi)), span = Math.max(1, wMax - wMin);
-    document.getElementById("dailyList").innerHTML = days.map(d => `<div class="d-row" onclick="this.classList.toggle('open')"><span class="d-name">${d.label}</span><span>${pixelGlyph(d.type, 26)}</span><span class="d-lo">${d.lo}°</span><div class="d-track"><div class="d-fill" style="left:${((d.lo-wMin)/span)*100}%;width:${Math.max(8,((d.hi-d.lo)/span)*100)}%;"></div></div><span class="d-hi">${d.hi}°</span><div class="d-detail">${d.ext || d.short}</div></div>`).join("");
+    document.getElementById("dailyList").innerHTML = days.map(d => {
+      const chips = [];
+      if (d.rainChance != null) {
+        chips.push(`<span class="d-chip">Rain <strong>${d.rainChance}%</strong>${d.rainAmt ? ` (${d.rainAmt})` : ""}</span>`);
+      }
+      if (d.uvDay != null) {
+        const uCat = uvMeta(d.uvDay).cat;
+        chips.push(`<span class="d-chip">UV <strong>${d.uvDay} ${uCat}</strong>${d.uvWin ? ` · ${d.uvWin}` : ""}</span>`);
+      }
+      if (d.sunPair) {
+        chips.push(`<span class="d-chip">Sun <strong>${d.sunPair}</strong></span>`);
+      }
+      return `<div class="d-row" onclick="toggleDayRow(this)">
+        <span class="d-name">${d.label}</span>
+        <span>${pixelGlyph(d.type, 26)}</span>
+        <span class="d-lo">${d.lo}°</span>
+        <div class="d-track"><div class="d-fill" style="left:${((d.lo-wMin)/span)*100}%;width:${Math.max(8,((d.hi-d.lo)/span)*100)}%;"></div></div>
+        <span class="d-hi">${d.hi}°</span>
+        <div class="d-detail">
+          <div class="d-detail-text">${d.ext || d.short}</div>
+          ${chips.length ? `<div class="d-detail-chips">${chips.join("")}</div>` : ""}
+        </div>
+      </div>`;
+    }).join("");
   } catch (err) {
     document.getElementById("syncTime").textContent = "Offline";
   } finally {
@@ -1253,9 +1427,9 @@ async function inspectStation(label, lat, lon, marker) {
     document.getElementById("stnRain").textContent = obs?.rain_since_9am!=null ? `${obs.rain_since_9am} mm` : "--";
   } catch {
     try {
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,wind_speed_10m,precipitation&timezone=auto`);
+      const r = await fetch(`https://api.open-meteo.com/v1/bom?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,wind_speed_10m,precipitation&timezone=auto`);
       const j = await r.json();
-      document.getElementById("stnMeta").textContent = `Open-Meteo · ${Math.round(distKm(state.lat, state.lon, lat, lon))} km`;
+      document.getElementById("stnMeta").textContent = `BOM ACCESS-G · ${Math.round(distKm(state.lat, state.lon, lat, lon))} km`;
       document.getElementById("stnTemp").textContent = `${j.current.temperature_2m.toFixed(1)}°`;
       document.getElementById("stnFeels").textContent = `${j.current.apparent_temperature.toFixed(1)}°`;
       document.getElementById("stnWind").textContent = `${Math.round(j.current.wind_speed_10m)} km/h`;
