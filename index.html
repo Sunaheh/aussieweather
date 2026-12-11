@@ -1156,14 +1156,12 @@ async function loadWeather() {
 
   try {
     // Primary: official Bureau of Meteorology API (observations + daily + 3-hourly)
-    // Secondary: BOM ACCESS-G model via Open-Meteo (/v1/bom) for hourly curve & fallback
-    const bomModelUrl = `https://api.open-meteo.com/v1/bom?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,precipitation_sum,weather_code&timezone=auto&forecast_days=7`;
-    const stdFallbackUrl = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,uv_index_clear_sky&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,uv_index,uv_index_clear_sky,weather_code&daily=temperature_2m_max,temperature_2m_min,uv_index_max,uv_index_clear_sky_max,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset&timezone=auto&forecast_days=7`;
+    // Secondary / Hourly Curve: Open-Meteo /v1/forecast (ECMWF IFS 9km + live UV & astronomy)
+    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,uv_index_clear_sky&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,uv_index,uv_index_clear_sky,weather_code&daily=temperature_2m_max,temperature_2m_min,uv_index_max,uv_index_clear_sky_max,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset&timezone=auto&forecast_days=7`;
 
-    const [bomRes, modelRes, stdRes] = await Promise.allSettled([
+    const [bomRes, omRes] = await Promise.allSettled([
       fetchBomAtCoords(state.lat, state.lon),
-      fetch(bomModelUrl, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-      fetch(stdFallbackUrl, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      fetch(forecastUrl, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     ]);
 
     const bom = bomRes.status === "fulfilled" ? bomRes.value : null;
@@ -1172,15 +1170,14 @@ async function loadWeather() {
     const bom3h = bom?.threeHourly || null;
     const bomUsed = Boolean(bomObs || bomDaily);
 
-    const bomModel = modelRes.status === "fulfilled" ? modelRes.value : null;
-    const stdOm = stdRes.status === "fulfilled" ? stdRes.value : null;
-    const om = bomModel || stdOm;
+    const stdOm = omRes.status === "fulfilled" ? omRes.value : null;
+    const om = stdOm;
     if (!bomUsed && !om) throw new Error("All weather sources unavailable");
 
     const nowTime = new Date().toLocaleTimeString("en-AU", { hour:"numeric", minute:"2-digit", hour12:true });
     const stnName = bomObs?.station?.name || bom?.place?.name || "BOM";
-    document.getElementById("syncTime").textContent = `${bomUsed ? "BOM · " + stnName : "BOM ACCESS-G"} · ${nowTime}`;
-    document.getElementById("dataSourcePill").textContent = bomUsed ? `BOM · ${stnName} ›` : "BOM ACCESS-G ›";
+    document.getElementById("syncTime").textContent = `${bomUsed ? "BOM · " + stnName : "Live Forecast"} · ${nowTime}`;
+    document.getElementById("dataSourcePill").textContent = bomUsed ? `BOM · ${stnName} ›` : "Live Forecast ›";
 
     const curTemp = bomObs?.temp ?? om?.current?.temperature_2m;
     const curFeels = bomObs?.temp_feels_like ?? om?.current?.apparent_temperature;
@@ -1260,8 +1257,12 @@ async function loadWeather() {
     hourlyCache = [];
     let hHtml = "";
 
-    if (Array.isArray(bom3h) && bom3h.length >= 4) {
-      const upcoming = bom3h.filter(slot => new Date(slot.time).getTime() >= nowMs - 3 * 3600000).slice(0, 16);
+    const flatBom3h = Array.isArray(bom3h)
+      ? bom3h.flatMap(item => Array.isArray(item?.periods) ? item.periods : (item?.time ? [item] : []))
+      : [];
+
+    if (flatBom3h.length >= 4) {
+      const upcoming = flatBom3h.filter(slot => new Date(slot.time).getTime() >= nowMs - 3 * 3600000).slice(0, 16);
       upcoming.forEach((slot, idx) => {
         const tp = bomIconToType(slot.icon_descriptor);
         const desc = (slot.icon_descriptor || "Forecast").replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase());
@@ -1348,7 +1349,11 @@ async function loadWeather() {
       };
     });
 
-    const wMin = Math.min(...days.map(d => d.lo)), wMax = Math.max(...days.map(d => d.hi)), span = Math.max(1, wMax - wMin);
+    const validLos = days.map(d => Number(d.lo)).filter(n => !Number.isNaN(n));
+    const validHis = days.map(d => Number(d.hi)).filter(n => !Number.isNaN(n));
+    const wMin = validLos.length ? Math.min(...validLos) : 10;
+    const wMax = validHis.length ? Math.max(...validHis) : 30;
+    const span = Math.max(1, wMax - wMin);
     document.getElementById("dailyList").innerHTML = days.map(d => {
       const chips = [];
       if (d.rainChance != null) {
@@ -1427,9 +1432,9 @@ async function inspectStation(label, lat, lon, marker) {
     document.getElementById("stnRain").textContent = obs?.rain_since_9am!=null ? `${obs.rain_since_9am} mm` : "--";
   } catch {
     try {
-      const r = await fetch(`https://api.open-meteo.com/v1/bom?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,wind_speed_10m,precipitation&timezone=auto`);
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,wind_speed_10m,precipitation&timezone=auto`);
       const j = await r.json();
-      document.getElementById("stnMeta").textContent = `BOM ACCESS-G · ${Math.round(distKm(state.lat, state.lon, lat, lon))} km`;
+      document.getElementById("stnMeta").textContent = `Model · ${Math.round(distKm(state.lat, state.lon, lat, lon))} km`;
       document.getElementById("stnTemp").textContent = `${j.current.temperature_2m.toFixed(1)}°`;
       document.getElementById("stnFeels").textContent = `${j.current.apparent_temperature.toFixed(1)}°`;
       document.getElementById("stnWind").textContent = `${Math.round(j.current.wind_speed_10m)} km/h`;
